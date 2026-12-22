@@ -163,8 +163,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`;
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.1.1';
 const APP_RELEASES=[
+ {v:'1.1.1',date:'2026-12-22',text:'あとから「買った」「もらった」に直したお酒も、棚に並ぶようになりました'},
  {v:'1.1.0',date:'2026-12-22',text:'蔵を集めると、県の色が5段階で濃くなるようになりました'},
  {v:'1.0.0',date:'2026-12-22',text:'日本酒ノートができました'},
 ];
@@ -175,6 +176,8 @@ const ls={g(k){try{return localStorage.getItem(k)}catch{return null}},s(k,v){try
 const idb=(m,f)=>new Promise((ok,ng)=>{const q=indexedDB.open("sakeNote",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onerror=()=>ng(q.error);q.onsuccess=()=>{const db=q.result,t=db.transaction("kv",m),x=f(t.objectStore("kv"));t.oncomplete=()=>{db.close();ok(x.result)};t.onerror=t.onabort=()=>{db.close();ng(t.error)}}});
 let line=Promise.resolve();const keep=f=>line=line.catch(()=>{}).then(async()=>{const n=f(R);await idb("readwrite",s=>s.put(n,"notes"));R=n;draw()});
 let mode=ls.g("sake-mode")==="1";
+/* 棚に並ぶのは「買った」「もらった」で、まだ飲みきっていないお酒 */
+const atHome=r=>(r.met==="買った"||r.met==="もらった")&&!r.done;
 const last=r=>(r.drinks||[]).map(d=>d.d).sort().pop()||r.date||"";
 const byNew=(a,b)=>(b.at||0)-(a.at||0);
 
@@ -208,7 +211,7 @@ function draw(){
  const fresh=seen?PS.filter(p=>cn[p]>seen[p]):[],up=fresh.filter(p=>lv(p)>1&&STEP.filter(s=>seen[p]>=s).length<lv(p));
  $("map").innerHTML=MAP.map(m=>`<path d="${m.d}" data-p="${m.n}" class="l${lv(m.n)} ${sel===m.n?"sel":""}" tabindex="0" role="button" aria-label="${m.n}${g.has(m.n)?`、${num(m.n)}蔵、${NAME[lv(m.n)-1]}`:""}"/>`).join("")+MAP.filter(m=>fresh.includes(m.n)).map(m=>`<g transform="translate(${m.x} ${m.y}) scale(${Math.max(.6,m.r/10)})"><g class="${fresh.includes(m.n)?"new":""}">${JAN}</g></g>`).join("");
  drawPref();
- const h=R.filter(r=>r.home).sort((a,b)=>last(b).localeCompare(last(a))||byNew(a,b));
+ const h=R.filter(atHome).sort((a,b)=>last(b).localeCompare(last(a))||byNew(a,b));
  $("shelf").innerHTML=h.length?`<div class="cards">${h.map(r=>card(r,1)).join("")}</div>`:`<p class="sub" style="margin-top:8px">「買った」「もらった」で記録したお酒が、ここに並びます。</p>`;
  drawList();
  const a=AW.map(x=>x[2]());$("awards").innerHTML=AW.map((x,i)=>`<div class="${a[i]?"":"no"}">${CUP}<h3>${a[i]?x[0]:"？？？"}</h3><p class="sub">${x[1]}</p></div>`).join("");
@@ -243,7 +246,7 @@ $("pick").onclick=()=>$("pfile").click();$("unpick").onclick=()=>{delete F.photo
 $("pfile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const u=URL.createObjectURL(f),i=new Image,cur=F;i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);cur.photo=c.toDataURL("image/jpeg",.72);URL.revokeObjectURL(u);if(F===cur)paint()};i.onerror=()=>toast("この写真は読み込めませんでした");i.src=u};
 form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name)return;$("save").disabled=true;
  const r=Object.fromEntries(Object.entries(F).filter(([k,v])=>k[0]!=="_"&&v!==""&&v!=null));
- if(F._new){r.at=Date.now();r.date=r.date||day();if(F._temp||F.met==="お店で飲んだ")r.drinks=[{d:r.date,t:F._temp||""}];r.home=F.met==="買った"||F.met==="もらった"}
+ if(F._new){r.at=Date.now();r.date=r.date||day();if(F._temp||F.met==="お店で飲んだ")r.drinks=[{d:r.date,t:F._temp||""}]}else if(r.met!==R.find(x=>x.id===r.id)?.met)delete r.done;delete r.home;
  if(await put(r)){$("dlg").close();F=null;if(r.pref){sel=r.pref;draw()}if($("toast").hidden)toast("残しました")}else $("save").disabled=false};
 $("close").onclick=()=>$("dlg").close();$("dlg").onclose=()=>{F=null};
 $("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(r&&await rm(r))$("dlg").close()};
@@ -252,7 +255,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-v],[
  if(d.v)show(d.v);else if(d.p){sel=sel===d.p?"":d.p;draw()}else if(d.addpref)open(fresh0(d.addpref),true);
  else{const r=structuredClone(R.find(x=>x.id===(d.open||d.drink||d.empty)));if(!r)return;if(d.open)open(r,false);
   else if(d.drink){b.disabled=true;(r.drinks??=[]).push({d:day(),t:d.t});if(await put(r))toast(`${r.name}を${d.t}で。記録しました`)}
-  else{r.home=false;if(await put(r))toast("棚から下げました。記録はノートに残ります","元に戻す",()=>put({...r,home:true}))}}});
+  else{r.done=true;if(await put(r))toast("棚から下げました。記録はノートに残ります","元に戻す",()=>put({...r,done:false}))}}});
 $("map").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.p){e.preventDefault();const p=e.target.dataset.p;sel=p;draw();document.querySelector(`#map [data-p="${p}"]`).focus()}};
 $("q").oninput=$("sort").onchange=drawList;
 $("m"+(mode?1:0)).checked=true;for(const i of[0,1])$("m"+i).onchange=()=>{mode=!!i;ls.s("sake-mode",i)};
