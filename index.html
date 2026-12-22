@@ -88,7 +88,7 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 #st{display:flex}#st button{background:none;border:0;font-size:32px;line-height:1;width:48px;padding:0;color:var(--line)}#st .on{color:light-dark(#c8321a,#ff8a70)}
 </style>
 <form id="form" autocomplete="off"><div class="hd"><h2 id="dt">お酒を記録</h2><button type="button" class="ghost" id="close">閉じる</button></div>
-<div><label class="l" for="name">銘柄（これだけでも残せます）</label><input id="name" name="name" list="dl-name" required maxlength="80" placeholder="例：真澄"><datalist id="dl-name"></datalist></div>
+<div><label class="l" for="name">銘柄（これだけでも保存できます）</label><input id="name" name="name" list="dl-name" required maxlength="80" placeholder="例：真澄"><datalist id="dl-name"></datalist></div>
 <div class="two"><div><label class="l" for="pref2">都道府県</label><select id="pref2" name="pref"></select></div><div><label class="l" for="kura">蔵元</label><input id="kura" name="kura" list="dl-kura" maxlength="80"><datalist id="dl-kura"></datalist></div></div>
 <div id="ph"><img id="pimg" alt="ラベルの写真" hidden><button type="button" class="ghost" id="pick">ラベルの写真を入れる</button><button type="button" class="ghost" id="unpick" hidden>外す</button><input type="file" id="pfile" accept="image/*" hidden></div>
 <fieldset><legend>出会い方</legend><div class="chips" id="c-met"></div></fieldset>
@@ -99,7 +99,7 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 <div><label class="l" for="memo">ひとこと</label><textarea id="memo" name="memo" rows="3" maxlength="2000" placeholder="合わせた料理、一緒に飲んだ人など"></textarea></div>
 <div><label class="l" for="type">種類</label><select id="type" name="type"></select></div>
 <div id="deep" class="two"></div>
-<div class="ft"><button type="button" class="ghost" id="del">消す</button><button class="main" id="save">残す</button></div></form></dialog>
+<div class="ft"><button type="button" class="ghost" id="del">消す</button><button class="main" id="save">保存する</button></div></form></dialog>
 <script>
 {
 const MAP=[
@@ -163,8 +163,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`;
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.1.1';
+const APP_VERSION='1.1.2';
 const APP_RELEASES=[
+ {v:'1.1.2',date:'2026-12-22',text:'「残す」ボタンを「保存する」に変えて、わかりやすくしました'},
  {v:'1.1.1',date:'2026-12-22',text:'あとから「買った」「もらった」に直したお酒も、棚に並ぶようになりました'},
  {v:'1.1.0',date:'2026-12-22',text:'蔵を集めると、県の色が5段階で濃くなるようになりました'},
  {v:'1.0.0',date:'2026-12-22',text:'日本酒ノートができました'},
@@ -247,7 +248,7 @@ $("pfile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return
 form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name)return;$("save").disabled=true;
  const r=Object.fromEntries(Object.entries(F).filter(([k,v])=>k[0]!=="_"&&v!==""&&v!=null));
  if(F._new){r.at=Date.now();r.date=r.date||day();if(F._temp||F.met==="お店で飲んだ")r.drinks=[{d:r.date,t:F._temp||""}]}else if(r.met!==R.find(x=>x.id===r.id)?.met)delete r.done;delete r.home;
- if(await put(r)){$("dlg").close();F=null;if(r.pref){sel=r.pref;draw()}if($("toast").hidden)toast("残しました")}else $("save").disabled=false};
+ if(await put(r)){$("dlg").close();F=null;if(r.pref){sel=r.pref;draw()}if($("toast").hidden)toast("保存しました")}else $("save").disabled=false};
 $("close").onclick=()=>$("dlg").close();$("dlg").onclose=()=>{F=null};
 $("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(r&&await rm(r))$("dlg").close()};
 $("add").onclick=()=>open(fresh0(),true);
