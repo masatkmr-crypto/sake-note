@@ -24,18 +24,21 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 <main>
 <section id="v-map">
 <style>
-.sea{background:var(--ai);color:#fff}.sea .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px 28px;padding-block:28px;align-items:center}
-#cnt{display:flex;align-items:baseline;gap:8px;margin:18px 0 2px}#cnt b{font:400 72px/1 "Zen Antique",serif}
-#map{width:100%;max-height:74vh;display:block}#map path{fill:var(--land);stroke:var(--ai);stroke-width:.8;cursor:pointer}
-#map path.got{fill:#fff}#map path.sel{stroke:#ff8a70;stroke-width:2.4}
-#map g{pointer-events:none}#map g.new{animation:pon .7s cubic-bezier(.2,1.6,.4,1);transform-box:fill-box;transform-origin:center}
-@keyframes pon{0%{transform:scale(6);opacity:0}60%{opacity:1}}
+.sea{background:var(--ai);color:#fff}.sea .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px 28px;padding-block:28px;align-items:start}
+#kn{margin-inline-start:12px}#cnt{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:18px 0 2px}#cnt b{font:400 64px/1 "Zen Antique",serif}
+#map{width:100%;max-height:74vh;display:block;position:sticky;top:16px}#map path{fill:var(--land);stroke:var(--ai);stroke-width:.8;cursor:pointer}
+#map path{transition:fill .6s}.l1{fill:#fff;background:#fff}.l2{fill:#ffd2c4;background:#ffd2c4}.l3{fill:#ff9a7c;background:#ff9a7c}.l4{fill:#ee5630;background:#ee5630}.l5{fill:#b3120a;background:#b3120a}#map path.l1{fill:#fff}#map path.l2{fill:#ffd2c4}#map path.l3{fill:#ff9a7c}#map path.l4{fill:#ee5630}#map path.l5{fill:#b3120a;stroke:#ffd2c4}#map path.sel{stroke:#ffe27a;stroke-width:2.4}
+#leg{display:flex;gap:4px;margin-top:14px;max-width:360px}#leg div{flex:1;font-size:13px;line-height:1.35;text-align:center}#leg i{display:block;height:12px;border-radius:3px;margin-bottom:4px}#leg .l5{outline:1px solid #ffd2c4}
+.kl{list-style:none;padding:0!important}.kl button{margin-inline-end:12px}
+#map g{pointer-events:none}#map g.new{opacity:0;animation:pon 1.8s cubic-bezier(.2,1.6,.4,1);transform-box:fill-box;transform-origin:center}
+@keyframes pon{0%{transform:scale(6);opacity:0}35%{transform:scale(1);opacity:1}75%{transform:scale(1);opacity:1}100%{opacity:0}}
 #pref{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff55}#pref p{margin:6px 0 12px}
 #pref li button{background:none;border:0;color:#fff;text-align:start;text-decoration:underline;text-underline-offset:4px;padding:0}#pref ul{margin:0 0 8px;padding-inline-start:20px}
-@media(max-width:620px){.sea .in{grid-template-columns:minmax(0,1fr);padding-block:20px}#map{order:2;max-height:none}#pref{order:3;margin:0}#cnt{margin-top:8px}#cnt b{font-size:56px}.sea .in>div{display:contents}}
+@media(max-width:620px){.sea .in{grid-template-columns:minmax(0,1fr);padding-block:20px}#map{order:2;max-height:none;position:static}#pref{order:3;margin:0}#cnt{margin-top:8px}#cnt b{font-size:52px}#leg{order:1;margin:0;max-width:none}.sea .in>div{display:contents}}
 </style>
 <div class="sea"><div class="in"><div>
-<div><h1>わたしの日本酒ノート</h1><div id="cnt"><b id="n">0</b><span>／47 都道府県と出会いました</span></div></div>
+<div><h1>わたしの日本酒ノート</h1><div id="cnt"><b id="n">0</b><span>／47 都道府県</span><b id="kn">0</b><span>蔵</span></div></div>
+<div id="leg"></div>
 <div id="pref" aria-live="polite"></div></div>
 <svg id="map" viewBox="100 0 338 384" role="group" aria-label="日本地図。県を押すと出会ったお酒が出ます"></svg>
 </div></div>
@@ -61,12 +64,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 #awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 16px;margin-top:22px;text-align:center}#awards svg{width:104px;display:block;margin:0 auto 10px}#awards .no{color:var(--sub)}#awards .no svg{opacity:.3;filter:grayscale(1)}
 </style><h2>称号</h2><div id="awards"></div></section>
 <section id="v-set" class="in sec" hidden>
-<style>#v-set>div{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:10px;justify-items:start;max-width:640px}
+<style>#rel{display:grid;gap:10px}#v-set>div{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:10px;justify-items:start;max-width:640px}
 .chips label{position:relative;cursor:pointer}.chips input{position:absolute;opacity:0;inset:0}.chips input:checked+span{background:var(--ai);color:#fff;border-color:light-dark(var(--ai),#8ea3ff)}.chips input:focus-visible+span{outline:3px solid var(--shu);outline-offset:2px}</style>
 <h2>設定</h2>
 <div><h3>入力する項目</h3><div class="chips"><label><input type="radio" name="mode" id="m0" value="0"><span>かんたん</span></label><label><input type="radio" name="mode" id="m1" value="1"><span>こだわり</span></label></div><p class="sub">こだわりにすると、精米歩合、酒米、酵母、日本酒度なども書けます。</p></div>
 <div><h3>バックアップ</h3><p class="sub" id="where"></p><div class="chips"><button id="out">書き出す</button><button id="in">読み込む</button></div><input id="file" type="file" accept=".json,application/json" hidden></div>
-<div><p class="sub">バージョン 1.0.0（2026年12月22日）<br>地図：<a href="https://github.com/VictorCazanave/svg-maps" style="color:inherit">svg-maps</a>（CC BY 4.0、色を変更）</p></div></section>
+<div><h3>更新のお知らせ</h3><p class="sub" id="ver"></p><div id="rel"></div><p class="sub">地図：<a href="https://github.com/VictorCazanave/svg-maps" style="color:inherit">svg-maps</a>（CC BY 4.0、色を変更）</p></div></section>
 </main>
 <nav><style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:center;padding:8px max(8px,calc(50vw - 320px)) max(8px,env(safe-area-inset-bottom));z-index:5}
@@ -150,7 +153,7 @@ const MAP=[
 ];
 const P={北海道:"吟風、彗星、きたしずくなど、北海道生まれの酒米が育つ。",青森:"酒米は華吹雪や華想い。",岩手:"日本最大の杜氏集団、南部杜氏のふるさと。",宮城:"食事に合う、きれいな純米酒が多い。",秋田:"「美酒王国」。いまも使われる最古の協会酵母、6号のふるさと。",山形:"県ぐるみで吟醸酒を磨いてきた。酒米は出羽燦々。",福島:"会津・中通り・浜通りで味わいが違う。",茨城:"関東でも蔵の多い県。酒米はひたち錦。",栃木:"下野杜氏が活躍。酒米は夢ささら。",群馬:"山々の雪どけ水で仕込む。酒米は舞風。",埼玉:"荒川と利根川の水に恵まれる。酒米はさけ武蔵。",千葉:"酒米は総の舞。",東京:"多摩を中心に酒蔵が残る。",神奈川:"丹沢の水で仕込む蔵が多い。",新潟:"淡麗辛口で知られ、蔵の数は日本一。五百万石のふるさと。",富山:"立山連峰の水。海の幸に合うすっきり系。",石川:"能登杜氏のふるさと。白山のふもとにも名蔵が並ぶ。",福井:"五百万石の産地。日本海の魚に合うお酒。",山梨:"ワインの県だが、南アルプスや八ヶ岳の水で日本酒も。",長野:"美山錦のふるさとで、協会7号酵母もここの蔵から。",岐阜:"飛騨から美濃まで蔵が点在。酒米はひだほまれ。",静岡:"静岡酵母の吟醸で知られる。酒米は誉富士。",愛知:"みりんや酢も盛んな醸造どころ。酒米は夢山水。",三重:"鈴鹿や伊賀に蔵が集まる。酒米は神の穂。",滋賀:"琵琶湖をかこむように蔵が並ぶ。",京都:"伏見のやわらかな水。酒米は祝。",大阪:"池田や能勢など、北摂に古くからの酒どころ。",兵庫:"日本一の酒どころ、灘五郷。山田錦のふるさと。",奈良:"正暦寺は「清酒発祥の地」といわれる。",和歌山:"梅酒でも有名。紀州の水で仕込む。",鳥取:"復活した酒米、強力（ごうりき）。",島根:"出雲神話にもお酒が登場する。酒米は佐香錦。",岡山:"酒米、雄町のふるさと。",広島:"西条の酒蔵通り。軟水で醸す技がここで生まれた。",山口:"酒米は西都の雫。近年とくに勢いがある。",徳島:"山田錦の産地としても知られる。",香川:"酒米はさぬきよいまい。",愛媛:"酒米はしずく媛。やわらかな味わいが多い。",高知:"宴会好きの土佐。きりっとした辛口。",福岡:"筑後川ぞい、城島などの酒どころ。",佐賀:"米のうまみがしっかりした、ふくよかなお酒。",長崎:"島や港町に小さな蔵が残る。",熊本:"吟醸酒を広めた協会9号酵母のふるさと。",大分:"麦焼酎の県だが、国東などに日本酒の蔵も。",宮崎:"焼酎の県。日本酒の蔵はごくわずかで、出会えたら貴重。",鹿児島:"焼酎の県。日本酒の蔵はごくわずかで、出会えたら貴重。",沖縄:"泡盛の島。日本酒の蔵はごくわずかで、出会えたら貴重。"};
 const PS=Object.keys(P);
-const B=`福司 北海道 福司酒造|男山 北海道 男山|國稀 北海道 国稀酒造|田酒 青森 西田酒造店|陸奥八仙 青森 八戸酒造|南部美人 岩手 南部美人|あさ開 岩手 あさ開|浦霞 宮城 佐浦|一ノ蔵 宮城 一ノ蔵|伯楽星 宮城 新澤醸造店|日高見 宮城 平孝酒造|新政 秋田 新政酒造|雪の茅舎 秋田 齋彌酒造店|十四代 山形 高木酒造|出羽桜 山形 出羽桜酒造|くどき上手 山形 亀の井酒造|上喜元 山形 酒田酒造|飛露喜 福島 廣木酒造本店|写楽 福島 宮泉銘醸|大七 福島 大七酒造|郷乃誉 茨城 須藤本家|鳳凰美田 栃木 小林酒造|仙禽 栃木 せんきん|水芭蕉 群馬 永井酒造|神亀 埼玉 神亀酒造|甲子 千葉 飯沼本家|澤乃井 東京 小澤酒造|天青 神奈川 熊澤酒造|八海山 新潟 八海醸造|久保田 新潟 朝日酒造|越乃寒梅 新潟 石本酒造|上善如水 新潟 白瀧酒造|鶴齢 新潟 青木酒造|満寿泉 富山 桝田酒造店|勝駒 富山 清都酒造場|天狗舞 石川 車多酒造|手取川 石川 吉田酒造店|菊姫 石川 菊姫|黒龍 福井 黒龍酒造|梵 福井 加藤吉平商店|七賢 山梨 山梨銘醸|真澄 長野 宮坂醸造|三千盛 岐阜 三千盛|女城主 岐阜 岩村醸造|磯自慢 静岡 磯自慢酒造|醸し人九平次 愛知 萬乗醸造|蓬莱泉 愛知 関谷醸造|作 三重 清水清三郎商店|七本鎗 滋賀 冨田酒造|玉乃光 京都 玉乃光酒造|月桂冠 京都 月桂冠|黄桜 京都 黄桜|秋鹿 大阪 秋鹿酒造|白鶴 兵庫 白鶴酒造|剣菱 兵庫 剣菱酒造|菊正宗 兵庫 菊正宗酒造|風の森 奈良 油長酒造|みむろ杉 奈良 今西酒造|紀土 和歌山 平和酒造|鷹勇 鳥取 大谷酒造|李白 島根 李白酒造|酒一筋 岡山 利守酒造|賀茂鶴 広島 賀茂鶴酒造|雨後の月 広島 相原酒造|獺祭 山口 獺祭|東洋美人 山口 澄川酒造場|雁木 山口 八百新酒造|鳴門鯛 徳島 本家松浦酒造場|悦凱陣 香川 丸尾本店|梅錦 愛媛 梅錦山川|司牡丹 高知 司牡丹酒造|酔鯨 高知 酔鯨酒造|庭のうぐいす 福岡 山口酒造場|鍋島 佐賀 富久千代酒造|東一 佐賀 五町田酒造|六十餘洲 長崎 今里酒造|香露 熊本 熊本県酒造研究所|西の関 大分 萱島酒造|千徳 宮崎 千徳酒造|天賦 鹿児島 西酒造|黎明 沖縄 泰石酒造`.split("|").map(s=>s.split(" "));
+const B=`福司 北海道 福司酒造|男山 北海道 男山|國稀 北海道 国稀酒造|田酒 青森 西田酒造店|陸奥八仙 青森 八戸酒造|南部美人 岩手 南部美人|あさ開 岩手 あさ開|浦霞 宮城 佐浦|一ノ蔵 宮城 一ノ蔵|伯楽星 宮城 新澤醸造店|日高見 宮城 平孝酒造|新政 秋田 新政酒造|雪の茅舎 秋田 齋彌酒造店|十四代 山形 高木酒造|出羽桜 山形 出羽桜酒造|くどき上手 山形 亀の井酒造|上喜元 山形 酒田酒造|飛露喜 福島 廣木酒造本店|写楽 福島 宮泉銘醸|大七 福島 大七酒造|郷乃誉 茨城 須藤本家|鳳凰美田 栃木 小林酒造|仙禽 栃木 せんきん|水芭蕉 群馬 永井酒造|神亀 埼玉 神亀酒造|甲子 千葉 飯沼本家|澤乃井 東京 小澤酒造|天青 神奈川 熊澤酒造|八海山 新潟 八海醸造|久保田 新潟 朝日酒造|越乃寒梅 新潟 石本酒造|上善如水 新潟 白瀧酒造|鶴齢 新潟 青木酒造|満寿泉 富山 桝田酒造店|勝駒 富山 清都酒造場|天狗舞 石川 車多酒造|手取川 石川 吉田酒造店|菊姫 石川 菊姫|黒龍 福井 黒龍酒造|梵 福井 加藤吉平商店|七賢 山梨 山梨銘醸|真澄 長野 宮坂醸造|三千盛 岐阜 三千盛|女城主 岐阜 岩村醸造|磯自慢 静岡 磯自慢酒造|醸し人九平次 愛知 萬乗醸造|蓬莱泉 愛知 関谷醸造|作 三重 清水清三郎商店|七本鎗 滋賀 冨田酒造|玉乃光 京都 玉乃光酒造|月桂冠 京都 月桂冠|黄桜 京都 黄桜|秋鹿 大阪 秋鹿酒造|白鶴 兵庫 白鶴酒造|剣菱 兵庫 剣菱酒造|菊正宗 兵庫 菊正宗酒造|風の森 奈良 油長酒造|みむろ杉 奈良 今西酒造|紀土 和歌山 平和酒造|鷹勇 鳥取 大谷酒造|李白 島根 李白酒造|酒一筋 岡山 利守酒造|賀茂鶴 広島 賀茂鶴酒造|雨後の月 広島 相原酒造|獺祭 山口 獺祭|東洋美人 山口 澄川酒造場|雁木 山口 八百新酒造|鳴門鯛 徳島 本家松浦酒造場|悦凱陣 香川 丸尾本店|梅錦 愛媛 梅錦山川|司牡丹 高知 司牡丹酒造|酔鯨 高知 酔鯨酒造|庭のうぐいす 福岡 山口酒造場|鍋島 佐賀 富久千代酒造|東一 佐賀 五町田酒造|六十餘洲 長崎 今里酒造|香露 熊本 熊本県酒造研究所|西の関 大分 萱島酒造|千徳 宮崎 千徳酒造|天賦 鹿児島 西酒造|黎明 沖縄 泰石酒造|千歳鶴 北海道 日本清酒|二世古 北海道 二世古酒造|上川大雪 北海道 上川大雪酒造|北の錦 北海道 小林酒造|国士無双 北海道 高砂酒造|豊盃 青森 三浦酒造|じょっぱり 青森 六花酒造|赤武 岩手 赤武酒造|月の輪 岩手 月の輪酒造店|鷲の尾 岩手 わしの尾|勝山 宮城 仙台伊澤家勝山酒造|墨廼江 宮城 墨廼江酒造|乾坤一 宮城 大沼酒造店|高清水 秋田 秋田酒類製造|山本 秋田 山本酒造店|春霞 秋田 栗林酒造店|一白水成 秋田 福禄寿酒造|まんさくの花 秋田 日の丸醸造|刈穂 秋田 秋田清酒|天の戸 秋田 浅舞酒造|両関 秋田 両関酒造|楯野川 山形 楯の川酒造|初孫 山形 東北銘醸|山形正宗 山形 水戸部酒造|大山 山形 加藤嘉八郎酒造|東光 山形 小嶋総本店|米鶴 山形 米鶴酒造|会津娘 福島 高橋庄作酒造店|奈良萬 福島 夢心酒造|末廣 福島 末廣酒造|奥の松 福島 奥の松酒造|ロ万 福島 花泉酒造|天明 福島 曙酒造|来福 茨城 来福酒造|霧筑波 茨城 浦里酒造店|一人娘 茨城 山中酒造店|大那 栃木 菊の里酒造|惣誉 栃木 惣誉酒造|開華 栃木 第一酒造|天鷹 栃木 天鷹酒造|尾瀬の雪どけ 群馬 龍神酒造|町田酒造 群馬 町田酒造店|花陽浴 埼玉 南陽醸造|亀甲花菱 埼玉 清水酒造|福祝 千葉 藤平酒造|五人娘 千葉 寺田本家|屋守 東京 豊島屋酒造|多満自慢 東京 石川酒造|嘉泉 東京 田村酒造場|いづみ橋 神奈川 泉橋酒造|相模灘 神奈川 久保田酒造|丹沢山 神奈川 川西屋酒造店|〆張鶴 新潟 宮尾酒造|緑川 新潟 緑川酒造|雪中梅 新潟 丸山酒造場|麒麟山 新潟 麒麟山酒造|景虎 新潟 諸橋酒造|北雪 新潟 北雪酒造|菊水 新潟 菊水酒造|清泉 新潟 久須美酒造|山間 新潟 新潟第一酒造|村祐 新潟 村祐酒造|羽根屋 富山 富美菊酒造|成政 富山 成政酒造|立山 富山 立山酒造|三笑楽 富山 三笑楽酒造|加賀鳶 石川 福光屋|池月 石川 鳥屋酒造|竹葉 石川 数馬酒造|宗玄 石川 宗玄酒造|花垣 福井 南部酒造場|一本義 福井 一本義久保本店|白岳仙 福井 安本酒造|春鶯囀 山梨 萬屋醸造店|谷櫻 山梨 谷櫻酒造|青煌 山梨 武の井酒造|大信州 長野 大信州酒造|七笑 長野 七笑酒造|明鏡止水 長野 大澤酒造|十六代九郎右衛門 長野 湯川酒造店|中乗さん 長野 中善酒造店|喜久水 長野 喜久水酒造|夜明け前 長野 小野酒造店|神渡 長野 豊島屋|豊賀 長野 高沢酒造|麗人 長野 麗人酒造|御湖鶴 長野 諏訪御湖鶴酒造場|川中島幻舞 長野 酒千蔵野|水尾 長野 田中屋酒造店|黒松仙醸 長野 仙醸|信濃鶴 長野 長生社|積善 長野 西飯田酒造店|佐久乃花 長野 佐久の花酒造|勢正宗 長野 丸世酒造店|小左衛門 岐阜 中島醸造|房島屋 岐阜 所酒造|蓬莱 岐阜 渡辺酒造店|久寿玉 岐阜 平瀬酒造店|射美 岐阜 杉原酒造|達磨正宗 岐阜 白木恒助商店|津島屋 岐阜 御代桜醸造|恵那山 岐阜 はざま酒造|開運 静岡 土井酒造場|臥龍梅 静岡 三和酒造|初亀 静岡 初亀醸造|志太泉 静岡 志太泉酒造|正雪 静岡 神沢川酒造場|喜久酔 静岡 青島酒造|長珍 愛知 長珍酒造|義侠 愛知 山忠本家酒造|二兎 愛知 丸石醸造|而今 三重 木屋正酒造|瀧自慢 三重 瀧自慢酒造|田光 三重 早川酒造|松の司 滋賀 松瀬酒造|不老泉 滋賀 上原酒造|浪乃音 滋賀 浪乃音酒造|萩乃露 滋賀 福井弥平商店|澤屋まつもと 京都 松本酒造|蒼空 京都 藤岡酒造|英勲 京都 齊藤酒造|玉川 京都 木下酒造|月の桂 京都 増田德兵衞商店|伊根満開 京都 向井酒造|呉春 大阪 呉春|天野酒 大阪 西條|龍力 兵庫 本田商店|奥播磨 兵庫 下村酒造店|竹泉 兵庫 田治米|福寿 兵庫 神戸酒心館|小鼓 兵庫 西山酒造場|播州一献 兵庫 山陽盃酒造|春鹿 奈良 今西清兵衛商店|篠峯 奈良 千代酒造|花巴 奈良 美吉野醸造|梅乃宿 奈良 梅乃宿酒造|車坂 和歌山 吉村秀雄商店|黒牛 和歌山 名手酒造店|雑賀 和歌山 九重雜賀|千代むすび 鳥取 千代むすび酒造|諏訪泉 鳥取 諏訪酒造|日置桜 鳥取 山根酒造場|王祿 島根 王祿酒造|十旭日 島根 旭日酒造|豊の秋 島根 米田酒造|七冠馬 島根 簸上清酒|御前酒 岡山 辻本店|竹林 岡山 丸本酒造|燦然 岡山 菊池酒造|宝剣 広島 宝剣酒造|龍勢 広島 藤井酒造|千福 広島 三宅本店|誠鏡 広島 中尾醸造|亀齢 広島 亀齢酒造|富久長 広島 今田酒造本店|貴 山口 永山本家酒造場|長陽福娘 山口 岩崎酒造|五橋 山口 酒井酒造|芳水 徳島 芳水酒造|三芳菊 徳島 三芳菊酒造|川鶴 香川 川鶴酒造|金陵 香川 西野金陵|石鎚 愛媛 石鎚酒造|伊予賀儀屋 愛媛 成龍酒造|城川郷 愛媛 中城本家酒造|久礼 高知 西岡酒造店|美丈夫 高知 濵川商店|南 高知 南酒造場|亀泉 高知 亀泉酒造|文佳人 高知 アリサワ|土佐鶴 高知 土佐鶴酒造|田中六五 福岡 白糸酒造|繁桝 福岡 高橋商店|三井の寿 福岡 みいの寿|若波 福岡 若波酒造|天吹 佐賀 天吹酒造|七田 佐賀 天山酒造|光栄菊 佐賀 光栄菊酒造|福田 長崎 福田酒造|横山五十 長崎 重家酒造|瑞鷹 熊本 瑞鷹|産土 熊本 花の香酒造|亀萬 熊本 亀萬酒造|鷹来屋 大分 浜嶋酒造|ちえびじん 大分 中野酒造`.split("|").map(s=>s.split(" "));
 const TEMP=["冷酒","常温","ぬる燗","熱燗","ロック"],MET=["買った","お店で飲んだ","もらった"];
 const WORDS=["華やか","すっきり","ふくよか","りんご","メロン","バナナ","柑橘","花のよう","お米のうまみ","甘口","辛口","酸味","しゅわっと","とろり","キレがいい","やわらか","熟成感","ごはんに合う"];
 const TYPE=["純米大吟醸","純米吟醸","特別純米","純米","大吟醸","吟醸","特別本醸造","本醸造","普通酒","にごり","スパークリング"];
@@ -159,6 +162,13 @@ const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"
 const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0);
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`;
+/* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
+const APP_VERSION='1.1.0';
+const APP_RELEASES=[
+ {v:'1.1.0',date:'2026-12-22',text:'蔵を集めると、県の色が5段階で濃くなるようになりました'},
+ {v:'1.0.0',date:'2026-12-22',text:'日本酒ノートができました'},
+];
+$("ver").textContent=`今のバージョン ${APP_VERSION}`;$("rel").innerHTML=APP_RELEASES.map(x=>`<p>${x.text}<br><span class="sub">${x.v}（${jd(x.date)}）</span></p>`).join("");
 let R=[],ready=false,col=null,tab="map",sel="",F=null,seen=null,undoT;
 const ls={g(k){try{return localStorage.getItem(k)}catch{return null}},s(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 /* 記録はこのブラウザの中(IndexedDB)に置く。コーヒー豆ノートの保存場所とは別 */
@@ -181,23 +191,30 @@ ${r.star?`<div class="stars" aria-label="好み ${+r.star}">${"★".repeat(+r.st
 <p class="sub">${[jd(r.date),r.shop,(r.drinks||[]).length?`${r.drinks.length}回飲んだ（${[...new Set(r.drinks.map(d=>d.t).filter(Boolean))].join("、")}）`.replace("（）",""):""].filter(Boolean).map(E).join("・")}</p>
 ${shelf?`<details class="nomi"><summary>今日も飲んだ</summary><div class="chips">${TEMP.map(t=>`<button data-drink="${E(r.id)}" data-t="${t}">${t}</button>`).join("")}</div></details><button class="ghost" data-empty="${E(r.id)}">飲みきった</button>`:""}</div></article>`;
 
+const nk=s=>String(s||"").normalize("NFKC").replace(/(株式|有限|合資|合名|合同)会社|[(（][株有][)）]|\s/g,"");
+const STEP=[1,2,3,5,10],NAME=["ひとくち","ほんのり","ほろ酔い","上機嫌","まっか"];
+const kura=p=>{const m=new Map;R.filter(r=>r.pref===p).sort(byNew).forEach(r=>{const k=nk(r.kura);m.has(k)?m.get(k).push(r):m.set(k,[r])});return m};
+const num=p=>[...kura(p).keys()].filter(Boolean).length,lv=p=>got().has(p)?Math.max(1,STEP.filter(s=>num(p)>=s).length):0,all=()=>PS.reduce((a,p)=>a+num(p),0);
+$("leg").innerHTML=STEP.map((s,i)=>`<div><i class="l${i+1}"></i>${NAME[i]}<br>${s}蔵${i?"〜":""}</div>`).join("");
 const got=()=>new Set(R.map(r=>r.pref).filter(p=>P[p]));
-const AW=[["はじめの一杯","まず一本、記録する",()=>R.length>0],["五県めぐり","5つの県のお酒",()=>got().size>4],["三大酒どころ","兵庫、京都、広島",()=>["兵庫","京都","広島"].every(p=>got().has(p))],["東北ひとめぐり","東北6県をそろえる",()=>PS.slice(1,7).every(p=>got().has(p))],["四国ひとめぐり","四国4県をそろえる",()=>["徳島","香川","愛媛","高知"].every(p=>got().has(p))],["清酒のふるさとへ","発祥の地といわれる県",()=>got().has("奈良")],["燗上手","お燗で3回",()=>R.flatMap(r=>r.drinks||[]).filter(d=>/燗/.test(d.t)).length>2],["純米びいき","純米のお酒を5本",()=>R.filter(r=>/純米/.test(r.type||"")).length>4],["四季の酒","春夏秋冬それぞれで記録",()=>new Set(R.filter(r=>r.date).map(r=>Math.floor(+r.date.slice(5,7)%12/3))).size>3],["幻の一本","焼酎や泡盛の県の日本酒",()=>["宮崎","鹿児島","沖縄"].some(p=>got().has(p))],["二十県の旅","20の県のお酒",()=>got().size>19],["全国制覇","47都道府県すべて",()=>got().size>46]];
+const AW=[["はじめの一杯","まず一本、記録する",()=>R.length>0],["五県めぐり","5つの県のお酒",()=>got().size>4],["三大酒どころ","兵庫、京都、広島",()=>["兵庫","京都","広島"].every(p=>got().has(p))],["東北ひとめぐり","東北6県をそろえる",()=>PS.slice(1,7).every(p=>got().has(p))],["四国ひとめぐり","四国4県をそろえる",()=>["徳島","香川","愛媛","高知"].every(p=>got().has(p))],["清酒のふるさとへ","発祥の地といわれる県",()=>got().has("奈良")],["燗上手","お燗で3回",()=>R.flatMap(r=>r.drinks||[]).filter(d=>/燗/.test(d.t)).length>2],["純米びいき","純米のお酒を5本",()=>R.filter(r=>/純米/.test(r.type||"")).length>4],["ほろ酔い県","ひとつの県で3蔵",()=>PS.some(p=>num(p)>2)],["まっかな県","ひとつの県で10蔵",()=>PS.some(p=>num(p)>9)],["蔵めぐり","あわせて10蔵",()=>all()>9],["五十蔵","あわせて50蔵",()=>all()>49],["百蔵","あわせて100蔵",()=>all()>99],["四季の酒","春夏秋冬それぞれで記録",()=>new Set(R.filter(r=>r.date).map(r=>Math.floor(+r.date.slice(5,7)%12/3))).size>3],["幻の一本","焼酎や泡盛の県の日本酒",()=>["宮崎","鹿児島","沖縄"].some(p=>got().has(p))],["二十県の旅","20の県のお酒",()=>got().size>19],["全国制覇","47都道府県すべて",()=>got().size>46]];
 
-function drawPref(){const l=R.filter(r=>r.pref===sel).sort(byNew);
- $("pref").innerHTML=sel?`<h2>${sel}</h2><p>${P[sel]}</p>${l.length?`<ul>${l.map(r=>`<li><button data-open="${E(r.id)}">${E(r.name)}</button></li>`).join("")}</ul>`:`<p>たとえば、${B.filter(b=>b[1]===sel).map(b=>b[0]).join("、")}。</p>`}<button class="ghost" data-addpref="${sel}">${sel}のお酒を記録</button>`:`<p>${R.length?"県を押すと、出会ったお酒が見られます。":ready?"最初の一本を記録すると、その県が白く染まります。":"記録を読み込んでいます。"}</p>`}
+function drawPref(){let h=`<p>${R.length?"県を押すと、出会った蔵が見られます。":ready?"最初の一本を記録すると、その県が白く染まります。":"記録を読み込んでいます。"}</p>`;
+ if(sel){const m=kura(sel),n=num(sel),l=lv(sel),nx=STEP[l],un=B.filter(b=>b[1]===sel&&!m.has(nk(b[2]))).map(b=>b[0]);
+  h=`<h2>${sel}${l?`　${n?n+"蔵":""} ${NAME[l-1]}`:""}</h2><p>${l&&nx?`あと${nx-n}蔵で「${NAME[l]}」の色になります。`:l?"いちばん濃い色になりました。":P[sel]}</p>${l?`<ul class="kl">${[...m].map(([k,rs])=>`<li>${k?E(rs[0].kura):"蔵元がまだのお酒"}：${rs.map(r=>`<button data-open="${E(r.id)}">${E(r.name)}</button>`).join("")}</li>`).join("")}</ul>`:""}${un.length?`<p>${l?"まだ出会っていないお酒":"たとえば"}：${un.slice(0,8).join("、")}${un.length>8?"など":""}</p>`:""}<button class="ghost" data-addpref="${sel}">${sel}のお酒を記録</button>`}
+ $("pref").innerHTML=h}
 function draw(){
- const g=got();$("n").textContent=g.size;
- const fresh=seen?[...g].filter(p=>!seen.has(p)):[];
- $("map").innerHTML=MAP.map(m=>`<path d="${m.d}" data-p="${m.n}" class="${g.has(m.n)?"got ":""}${sel===m.n?"sel":""}" tabindex="0" role="button" aria-label="${m.n}${g.has(m.n)?"、出会った":""}"/>`).join("")+MAP.filter(m=>g.has(m.n)).map(m=>`<g transform="translate(${m.x} ${m.y}) scale(${m.r/10})"><g class="${fresh.includes(m.n)?"new":""}">${JAN}</g></g>`).join("");
+ const g=got(),cn=Object.fromEntries(PS.map(p=>[p,num(p)+(g.has(p)?.5:0)]));$("n").textContent=g.size;$("kn").textContent=all();
+ const fresh=seen?PS.filter(p=>cn[p]>seen[p]):[],up=fresh.filter(p=>lv(p)>1&&STEP.filter(s=>seen[p]>=s).length<lv(p));
+ $("map").innerHTML=MAP.map(m=>`<path d="${m.d}" data-p="${m.n}" class="l${lv(m.n)} ${sel===m.n?"sel":""}" tabindex="0" role="button" aria-label="${m.n}${g.has(m.n)?`、${num(m.n)}蔵、${NAME[lv(m.n)-1]}`:""}"/>`).join("")+MAP.filter(m=>fresh.includes(m.n)).map(m=>`<g transform="translate(${m.x} ${m.y}) scale(${Math.max(.6,m.r/10)})"><g class="${fresh.includes(m.n)?"new":""}">${JAN}</g></g>`).join("");
  drawPref();
  const h=R.filter(r=>r.home).sort((a,b)=>last(b).localeCompare(last(a))||byNew(a,b));
  $("shelf").innerHTML=h.length?`<div class="cards">${h.map(r=>card(r,1)).join("")}</div>`:`<p class="sub" style="margin-top:8px">「買った」「もらった」で記録したお酒が、ここに並びます。</p>`;
  drawList();
  const a=AW.map(x=>x[2]());$("awards").innerHTML=AW.map((x,i)=>`<div class="${a[i]?"":"no"}">${CUP}<h3>${a[i]?x[0]:"？？？"}</h3><p class="sub">${x[1]}</p></div>`).join("");
  if(ready){const k="sake-aw",o=JSON.parse(ls.g(k)||"null"),now=AW.filter((x,i)=>a[i]).map(x=>x[0]);
-  if(seen){const n=now.find(x=>!(o||[]).includes(x));if(n)toast(`称号「${n}」をもらいました`);else if(fresh.length)toast(`${fresh[0]}のお酒に初めて出会いました`)}
-  ls.s(k,JSON.stringify(now));seen=g}
+  if(seen){const n=now.find(x=>!(o||[]).includes(x));if(n)toast(`称号「${n}」をもらいました`);else if(up.length)toast(`${up[0]}が「${NAME[lv(up[0])-1]}」の色になりました`);else if(fresh.length)toast(seen[fresh[0]]?`${fresh[0]}で${num(fresh[0])}つ目の蔵です`:`${fresh[0]}のお酒に初めて出会いました`)}
+  ls.s(k,JSON.stringify(now));seen=cn}
  for(const [k,f] of [["name","name"],["kura","kura"],["shop","shop"]]){const v=new Set(R.map(r=>r[f]).filter(Boolean));if(k==="name")B.forEach(b=>v.add(b[0]));$("dl-"+k).innerHTML=[...v].map(x=>`<option value="${E(x)}">`).join("")}
 }
 function drawList(){const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),s=$("sort").value;
@@ -250,7 +267,7 @@ $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)r
 addEventListener("claude:export",e=>e.detail.setRows("#list",R.map(r=>({銘柄:r.name,県:r.pref||"",蔵元:r.kura||"",種類:r.type||"",お店:r.shop||"",好み:String(r.star||""),感想:(r.words||[]).join("、"),ひとこと:r.memo||"",日付:r.date||""}))));
 
 async function load(){
- if(!window.claude){$("where").textContent="記録はこのブラウザの中にだけ保存されます。機種変更の前に書き出してください。Safariで開いたときと、ホーム画面に追加したときとでは記録が別々になるので、いつも同じ開き方で使ってください。";try{R=await idb("readonly",s=>s.get("notes"))||[];ready=true;navigator.storage?.persist?.();draw()}catch{$("pref").innerHTML="<p>記録を読み込めませんでした。開き直してください。</p>"}return}
+ if(!window.claude){$("where").textContent="記録はこのブラウザの中にだけ保存されます。機種変更の前に書き出してください。Safariで開いたときと、ホーム画面に追加したときとでは記録が別々になるので、いつも同じ開き方で使ってください。";try{R=await idb("readonly",s=>s.get("notes"))||[];ready=true;navigator.storage?.persist?.();draw();const sv=ls.g("sake-version");if(sv!==APP_VERSION){if(sv||R.length)toast(`新しくなりました。${APP_RELEASES[0].text}`);ls.s("sake-version",APP_VERSION)}}catch{$("pref").innerHTML="<p>記録を読み込めませんでした。開き直してください。</p>"}return}
  $("where").textContent="記録は自分だけに見える形で保存され、スマホでもパソコンでも同じ記録が見られます。読み込むと、今の記録に足されます。";
  const bad=()=>{if(!ready)$("pref").innerHTML="<p>記録を読み込めませんでした。通信を確かめて、開き直してください。</p>"},t=setTimeout(bad,12000);
  try{const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]),id=await user?.id();if(!db||!id)throw 0;
