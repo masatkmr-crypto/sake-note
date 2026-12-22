@@ -73,10 +73,10 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 </main>
 <nav><style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:center;padding:8px max(8px,calc(50vw - 320px)) max(8px,env(safe-area-inset-bottom));z-index:5}
-nav button:not(.main){background:none;border:0;color:var(--sub)}nav [aria-current]{color:var(--aitx)!important;font-weight:700}nav .main{padding:8px 20px}
+nav button:not(.main){background:none;border:0;color:var(--sub)}nav [aria-current]{color:var(--aitx)!important;font-weight:700}nav .main{width:56px;height:56px;padding:0;margin-inline:10px;display:grid;place-items:center}
 #toast{position:fixed;inset:auto 16px 84px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 18px;z-index:20;display:flex;gap:14px;align-items:center}#toast button{background:none;border:0;text-decoration:underline;font-weight:700}
 </style>
-<button data-v="map">地図</button><button data-v="list">ノート</button><button class="main" id="add">記録する</button><button data-v="award">称号</button><button data-v="set">設定</button></nav>
+<button data-v="map">地図</button><button data-v="list">ノート</button><button class="main" id="add" aria-label="お酒を記録する"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button data-v="award">称号</button><button data-v="set">設定</button></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><style>
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,100%);max-width:100%;max-height:100dvh;margin:auto;border-radius:14px}dialog::backdrop{background:#0a1030aa}
@@ -163,8 +163,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`;
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.1.2';
+const APP_VERSION='1.2.0';
 const APP_RELEASES=[
+ {v:'1.2.0',date:'2026-12-22',text:'新しい版が出たらアプリの中で知らせるように。記録するボタンは「＋」になりました'},
  {v:'1.1.2',date:'2026-12-22',text:'「残す」ボタンを「保存する」に変えて、わかりやすくしました'},
  {v:'1.1.1',date:'2026-12-22',text:'あとから「買った」「もらった」に直したお酒も、棚に並ぶようになりました'},
  {v:'1.1.0',date:'2026-12-22',text:'蔵を集めると、県の色が5段階で濃くなるようになりました'},
@@ -224,7 +225,7 @@ function draw(){
 function drawList(){const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),s=$("sort").value;
  const l=R.filter(r=>{const {photo,...o}=r;const t=[...Object.values(o).filter(v=>typeof v==="string"),...(r.words||[]),...(r.drinks||[]).map(d=>d.t)].join(" ").toLowerCase();return q.every(w=>t.includes(w))}).sort(byNew);
  if(s==="star")l.sort((a,b)=>(b.star||0)-(a.star||0));if(s==="pref")l.sort((a,b)=>(PS.indexOf(a.pref)+48)%48-(PS.indexOf(b.pref)+48)%48);
- $("list").innerHTML=l.length?l.map(r=>card(r)).join(""):`<p class="sub">${R.length?"見つかりませんでした。":"まだ記録がありません。下の「記録する」からどうぞ。"}</p>`}
+ $("list").innerHTML=l.length?l.map(r=>card(r)).join(""):`<p class="sub">${R.length?"見つかりませんでした。":"まだ記録がありません。下の＋からどうぞ。"}</p>`}
 function show(t){tab=t;for(const v of["map","list","award","set"])$("v-"+v).hidden=v!==t;document.querySelectorAll("nav [data-v]").forEach(b=>b.dataset.v===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0)}
 
 const chip=(box,name,type,arr)=>$(box).innerHTML=arr.map((w,i)=>`<label><input type="${type}" name="${name}" id="${name}${i}" value="${w}"><span>${w}</span></label>`).join("");
@@ -279,6 +280,10 @@ async function load(){
   c.onSnapshot(s=>{if(s.metadata.fromCache&&!ready&&s.empty)return;R=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){clearTimeout(t);col=c;ready=true}draw()},()=>{clearTimeout(t);ready=false;bad();toast("記録とのつながりが切れました。開き直してください")});
  }catch{clearTimeout(t);bad()}}
 function start(d){draw();show(["map","list","award","set"].includes(d?.tab)?d.tab:"map");if(d?.F)open(d.F,d.F._new);load()}
+/* 公開中の版を見に行き、番号が違えば知らせる（cache:"reload" で手元の古い控えも入れ替わる） */
+let chk=0;async function newer(){if(window.claude||!/^http/.test(location.protocol)||Date.now()-chk<6e4)return;chk=Date.now();
+ try{const x=await fetch(location.pathname,{cache:"reload"}),v=x.ok&&(await x.text()).match(/const APP_VERSION='([\d.]+)'/)?.[1];if(v&&v!==APP_VERSION&&!F)toast("新しい版があります","切り替える",()=>location.reload())}catch{}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)newer()});setTimeout(newer,4000);
 const h=window.claude?.hot;h?.snapshot?.(()=>{if(F)collect();return{tab,F}});
 h?.ready?h.ready(start):start(h?.data);
 }
