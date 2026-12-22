@@ -172,8 +172,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.3.1';
 const APP_RELEASES=[
+ {v:'1.3.1',date:'2026-12-23',text:'「飲みきった」にしたお酒を、ノートから「いま家にあるお酒」に戻せるようになりました'},
  {v:'1.3.0',date:'2026-12-23',text:'設定で「焼酎も記録する」を選べるようになりました。焼酎には専用の地図があります'},
  {v:'1.2.0',date:'2026-12-22',text:'新しい版が出たらアプリの中で知らせるように。記録するボタンは「＋」になりました'},
  {v:'1.1.2',date:'2026-12-22',text:'「残す」ボタンを「保存する」に変えて、わかりやすくしました'},
@@ -194,7 +195,7 @@ const atHome=r=>(r.met==="買った"||r.met==="もらった")&&!r.done;
 const last=r=>(r.drinks||[]).map(d=>d.d).sort().pop()||r.date||"";
 const byNew=(a,b)=>(b.at||0)-(a.at||0);
 
-function toast(t,b,fn){const x=$("toast");x.textContent=t;if(b){const e=document.createElement("button");e.textContent=b;e.onclick=()=>{x.hidden=true;fn()};x.append(e)}x.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>x.hidden=true,b?8000:3500)}
+function toast(t,b,fn,keepOn){const x=$("toast");x.textContent=t;if(b){const e=document.createElement("button");e.textContent=b;e.onclick=()=>{x.hidden=true;fn()};x.append(e)}x.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>x.hidden=true,keepOn?864e5:b?8000:3500)}
 async function put(r){
  if(!ready){toast("まだ記録を読み込んでいます。少し待ってからもう一度どうぞ");return false}
  const {id,...d}=r;
@@ -205,7 +206,7 @@ async function rm(r){try{if(col)await col.doc(r.id).delete();else{await keep(l=>
 const card=(r,shelf)=>`<article class="card">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.photo||"")?`<img src="${r.photo}" alt="">`:kd(r)==="焼酎"?CUP2:CUP}<div><button class="t" data-open="${E(r.id)}"><h3>${E(r.name)}</h3><span class="sub">${[kd(r)==="焼酎"&&!r.type?"焼酎":"",r.pref,r.kura,r.type].filter(Boolean).map(E).join("・")}</span></button>
 ${r.star?`<div class="stars" aria-label="好み ${+r.star}">${"★".repeat(+r.star)}</div>`:""}${r.words?.length?`<div class="tags">${r.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${r.memo&&!shelf?`<p class="memo">${E(r.memo)}</p>`:""}
 <p class="sub">${[jd(r.date),r.shop,(r.drinks||[]).length?`${r.drinks.length}回飲んだ（${[...new Set(r.drinks.map(d=>d.t).filter(Boolean))].join("、")}）`.replace("（）",""):""].filter(Boolean).map(E).join("・")}</p>
-${shelf?`<details class="nomi"><summary>今日も飲んだ</summary><div class="chips">${K[kd(r)].temp.map(t=>`<button data-drink="${E(r.id)}" data-t="${t}">${t}</button>`).join("")}</div></details><button class="ghost" data-empty="${E(r.id)}">飲みきった</button>`:""}</div></article>`;
+${shelf?`<details class="nomi"><summary>今日も飲んだ</summary><div class="chips">${K[kd(r)].temp.map(t=>`<button data-drink="${E(r.id)}" data-t="${t}">${t}</button>`).join("")}</div></details><button class="ghost" data-empty="${E(r.id)}">飲みきった</button>`:r.done&&(r.met==="買った"||r.met==="もらった")?`<button class="ghost" style="font-size:14px;margin-top:6px" data-back="${E(r.id)}">飲みきり → 棚に戻す</button>`:""}</div></article>`;
 
 const nk=s=>String(s||"").normalize("NFKC").replace(/(株式|有限|合資|合名|合同)会社|[(（][株有][)）]|\s/g,"");
 const STEP=[1,2,3,5,10],NAME=["ひとくち","ほんのり","ほろ酔い","上機嫌","まっか"];
@@ -276,11 +277,12 @@ form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name)return;$("save")
 $("close").onclick=()=>$("dlg").close();$("dlg").onclose=()=>{F=null};
 $("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(r&&await rm(r))$("dlg").close()};
 $("add").onclick=()=>open(fresh0("",tab==="map"?mk:""),true);
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-v],[data-open],[data-drink],[data-empty],[data-addpref],[data-p],[data-mk]");if(!b)return;const d=b.dataset;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-v],[data-open],[data-drink],[data-empty],[data-back],[data-addpref],[data-p],[data-mk]");if(!b)return;const d=b.dataset;
  if(d.v)show(d.v);else if(d.mk){mk=d.mk;seen=null;draw()}else if(d.p){sel=sel===d.p?"":d.p;draw()}else if(d.addpref)open(fresh0(d.addpref,mk),true);
- else{const r=structuredClone(R.find(x=>x.id===(d.open||d.drink||d.empty)));if(!r)return;if(d.open)open(r,false);
+ else{const r=structuredClone(R.find(x=>x.id===(d.open||d.drink||d.empty||d.back)));if(!r)return;if(d.open)open(r,false);
   else if(d.drink){b.disabled=true;(r.drinks??=[]).push({d:day(),t:d.t});if(await put(r))toast(`${r.name}を${d.t}で。記録しました`)}
-  else{r.done=true;if(await put(r))toast("棚から下げました。記録はノートに残ります","元に戻す",()=>put({...r,done:false}))}}});
+  else if(d.back){delete r.done;if(await put(r))toast("「いま家にあるお酒」に戻しました")}
+  else{r.done=true;if(await put(r))toast("棚から下げました。ノートからいつでも戻せます","元に戻す",()=>put({...r,done:false}))}}});
 $("map").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.p){e.preventDefault();const p=e.target.dataset.p;sel=p;draw();document.querySelector(`#map [data-p="${p}"]`).focus()}};
 $("q").oninput=$("sort").onchange=drawList;
 $("m"+(mode?1:0)).checked=true;for(const i of[0,1])$("m"+i).onchange=()=>{mode=!!i;ls.s("sake-mode",i)};
@@ -306,7 +308,7 @@ async function load(){
 function start(d){draw();show(["map","list","award","set"].includes(d?.tab)?d.tab:"map");if(d?.F)open(d.F,d.F._new);load()}
 /* 公開中の版を見に行き、番号が違えば知らせる（cache:"reload" で手元の古い控えも入れ替わる） */
 let chk=0;async function newer(){if(window.claude||!/^http/.test(location.protocol)||Date.now()-chk<6e4)return;chk=Date.now();
- try{const x=await fetch(location.pathname,{cache:"reload"}),v=x.ok&&(await x.text()).match(/const APP_VERSION='([\d.]+)'/)?.[1];if(v&&v!==APP_VERSION&&!F)toast("新しい版があります","切り替える",()=>location.reload())}catch{}}
+ try{const x=await fetch(location.pathname,{cache:"reload"}),v=x.ok&&(await x.text()).match(/const APP_VERSION='([\d.]+)'/)?.[1];if(v&&v!==APP_VERSION&&!F)toast("新しい版があります","切り替える",()=>location.reload(),true)}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)newer()});setTimeout(newer,4000);
 const h=window.claude?.hot;h?.snapshot?.(()=>{if(F)collect();return{tab,F}});
 h?.ready?h.ready(start):start(h?.data);
