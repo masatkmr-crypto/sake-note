@@ -1,0 +1,26 @@
+name: 味わいのデータを受け取る
+on:
+  schedule:
+    - cron: '23 19 * * 1' # 毎週 火曜の朝4時23分（日本時間）
+  workflow_dispatch:
+  push:
+    paths: ['tools/sakenowa.mjs', '.github/workflows/sakenowa.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: sakenowa
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/sakenowa.mjs
+      - name: 変わっていれば保存する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add sakenowa.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '味わいのデータを更新'
+          git push
+          if [ "$GITHUB_REF_NAME" = main ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi
