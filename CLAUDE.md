@@ -17,3 +17,4 @@
 - 味わいのチャートは「さけのわデータ」(https://muro.sakenowa.com/sakenowa-data/)。使っている場所に必ず「さけのわデータを加工して利用しています」と https://sakenowa.com へのリンクを出す。受け取った一覧は IndexedDB の `sakenowa`（7日ごとに裏で取り直し、バックアップには入れない）
 - さけのわのデータはアプリから直接受け取れないので、GitHub Actions（`.github/workflows/sakenowa.yml`）が月に一度 `sakenowa.json` を作り直し、アプリはそれを読む
 - 「飲みたい」リストは IndexedDB の `wish`（`{id,n,p,k}`）。自分だけのもの。バックアップに入れる。同じお酒を記録したら自動で外す
+- 人気はさけのわの順位（全国100位までと県ごと）。点数は県ごとにものさしが違うので比べない。人気順は「味が近いものの中で」並べる

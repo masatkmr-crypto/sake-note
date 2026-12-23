@@ -122,12 +122,14 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 #fx{display:block;width:100%;max-width:380px;margin:4px auto 0;touch-action:none;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#fx [role=slider]{cursor:grab}#fx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
 #fd .chips{justify-content:center;margin:10px 0}#fd .chips button{font-size:14px}
 #ff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;margin-top:14px}#ff label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}#ff input{width:20px;height:20px;accent-color:#c8321a}
+#fso{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}#fso button{background:none;border:0}#fso [aria-pressed=true]{background:var(--ai);color:#fff;font-weight:700}
 #fl{list-style:none;margin:8px 0 0;padding:0}#fl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}#fl svg{width:84px}#fl .ghost{font-size:14px;margin-top:6px}
 </style><div><div class="hd"><h2 id="fh">味で探す</h2><button class="ghost" id="fc">閉じる</button></div>
 <p class="sub" style="margin-top:6px">六角形の上を、指でぐるっとなぞってください。外側ほど強い味です。</p>
 <svg id="fx" viewBox="-128 -100 256 200" role="group" aria-label="飲みたい味の形"></svg>
 <div class="chips" id="fp"></div>
 <div id="ff"><select id="fa" aria-label="県でしぼる"></select><label><input type="checkbox" id="fn">まだ出会っていない蔵</label></div>
+<div id="fso" role="group" aria-label="並び順"><button data-so="pop">人気順</button><button data-so="near">近い順</button></div>
 <p class="sub" id="fm" aria-live="polite" style="margin-top:10px"></p><ul id="fl"></ul><div style="text-align:center"><button class="ghost" id="fo" hidden>もっと見る</button></div>
 <p class="sub" style="margin-top:16px">全国の銘柄の中で、その味がどれくらい強いかで描いています。記録の中のチャートとは形が少し違います。<br><a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています</p></div></dialog>
 <dialog id="big" aria-label="ラベルの写真"><img id="bimg" alt="ラベルの写真"><div><button class="ghost" id="bre">撮り直す</button><button class="ghost" id="bcl">閉じる</button></div></dialog>
@@ -200,8 +202,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.7.0';
+const APP_VERSION='1.8.0';
 const APP_RELEASES=[
+ {v:'1.8.0',date:'2026-12-23',text:'「味で探す」を人気順でも並べられるようになりました'},
  {v:'1.7.0',date:'2026-12-23',text:'気になるお酒を取っておく「飲みたい」リストができました'},
  {v:'1.6.0',date:'2026-12-23',text:'「味で探す」ができました。飲みたい味を指で描くと、近いお酒が出ます'},
  {v:'1.5.1',date:'2026-12-23',text:'味わいのチャートのデータを受け取れなかったのを直しました'},
@@ -303,10 +306,10 @@ const sdNote=x=>{$("sdst").textContent=x||(sd?`${sd.rows.length}銘柄のデー�
 const near=n=>nk(n).toLowerCase();
 function sdLoad(force){return sdBusy??=(async()=>{
  try{sd??=await idb("readonly",s=>s.get("sakenowa"))||null}catch{}sdNote();
- if(!force&&sd&&Date.now()-sd.at<7*864e5)return;
+ if(!force&&sd?.pop&&Date.now()-sd.at<7*864e5)return;
  sdNote("受け取っています…");
- try{const x=await fetch("sakenowa.json",{cache:"no-cache"});if(!x.ok)throw 0;const j=await x.json(),rows=j.rows.map(([n,k,p,f,t])=>({n,k,p,f:f||null,t}));
-  if(rows.length<100)throw 0;sd={at:Date.now(),date:j.date,rows};await idb("readwrite",s=>s.put(sd,"sakenowa")).catch(()=>{});sdNote()}
+ try{const x=await fetch("sakenowa.json",{cache:"no-cache"});if(!x.ok)throw 0;const j=await x.json(),rows=j.rows.map(([n,k,p,f,t,r])=>({n,k,p,f:f||null,t,r:r||null}));
+  if(rows.length<100)throw 0;sd={at:Date.now(),date:j.date,pop:j.ranking||"なし",rows};await idb("readwrite",s=>s.put(sd,"sakenowa")).catch(()=>{});sdNote()}
  catch{sdNote(sd?"新しいデータは受け取れませんでした。前に受け取ったものを使います。":"データを受け取れませんでした。通信を確かめて、もう一度お試しください。")}
 })().finally(()=>{sdBusy=null;if(F)flavor();if($("fd").open)fopen();drawW()})}
 /* 銘柄名で探す。同じ名前が複数あれば蔵元と県で絞り、決めきれなければ出さない */
@@ -330,7 +333,7 @@ $("seg").onclick=e=>{const b=e.target.closest("[data-seg]");if(b)showSeg(b.datas
 $("wf").onsubmit=e=>{e.preventDefault();const n=$("wi").value.trim();if(!n)return;const h=hit(n,"日本酒")||(z=>z&&{pref:z.p,kura:z.k})(sdFind(n)),w={id:Date.now(),n,p:h?.pref||"",k:h?.kura||""};if(wished(w)){toast("もう入っています");return}$("wi").value="";wput(l=>l.concat(w))};
 $("wl").onclick=e=>{const d=e.target.dataset,w=W.find(x=>x.id===+(d.wrec||d.wdel));if(!w)return;if(d.wrec)open({...fresh0(w.p),name:w.n,kura:w.k||"",_wish:w.id},true);else{const i=W.indexOf(w);wput(l=>l.filter(x=>x.id!==w.id)).then(()=>toast(`「${w.n}」を外しました`,"元に戻す",()=>wput(l=>[...l.slice(0,i),w,...l.slice(i)])))}};
 /* 味で探す：各軸を「全銘柄の中での順位(0〜1)」に直し、描いた形との距離が近い順に出す */
-let pq=null,fv=null,fmax=8,fself="";
+let fso=ls.g("sake-find")==="near"?"near":"pop",pq=null,fv=null,fmax=8,fself="";
 function ranks(){if(!sd)return[];if(pq?.of===sd)return pq.l;const l=sd.rows.filter(x=>x.f),s=AX.map((_,i)=>l.map(x=>x.f[i]).sort((a,b)=>a-b));
  const lo=(a,v)=>{let b=0,e=a.length;while(b<e){const m=(b+e)>>1;a[m]<v?b=m+1:e=m}return b};
  l.forEach(x=>x.q=x.f.map((v,i)=>lo(s[i],v)/(l.length-1)));pq={of:sd,l};return l}
@@ -345,14 +348,18 @@ function fsearch(){const l=ranks(),p=$("fa").value,nw=$("fn").checked;if(!l.leng
  if(!fv){$("fm").textContent="なぞるか、上のボタンから選んでください。";$("fl").innerHTML="";$("fo").hidden=true;return}
  const met=new Set(S("日本酒").map(r=>nk(r.kura)).filter(Boolean));
  const a=l.filter(x=>(!p||x.p===p)&&!(nw&&(!x.k||met.has(nk(x.k))))&&x.n!==fself).map(x=>({x,d:Math.sqrt(x.q.reduce((s,q,i)=>s+(q-fv[i])**2,0)/6)})).sort((a,b)=>a.d-b.d);
- $("fm").textContent=a.length?`${a.length}銘柄の中から、${fself?`${fself}に`:"描いた形に"}近い順です。`:"あてはまるお酒がありませんでした。県やチェックを変えてみてください。";
- $("fl").innerHTML=a.slice(0,fmax).map(({x,d})=>`<li><svg viewBox="-36 -36 72 72" aria-hidden="true"><polygon points="${PG(Array(6).fill(1),32)}" fill="none" stroke="var(--sub)" stroke-opacity=".5" stroke-width=".8"/><polygon points="${PG(x.q,32)}" fill="var(--aitx)" fill-opacity=".3" stroke="var(--aitx)" stroke-width="1.6"/><polygon points="${PG(fv,32)}" fill="none" stroke="#c8321a" stroke-width="1.4" stroke-dasharray="3 2.5"/></svg><div><h3>${E(x.n)}</h3><span class="sub">${[x.p,x.k].filter(Boolean).map(E).join("・")}・${d<.12?"とても近い":d<.2?"近い":d<.3?"やや近い":"少し違う"}</span><div class="tags">${x.t.slice(0,4).map(w=>`<span>${E(w)}</span>`).join("")}</div><div class="bt"><button class="ghost ${wished(x)?"on2":""}" data-fw="${sd.rows.indexOf(x)}" aria-pressed="${wished(x)}">${wished(x)?"✓ 飲みたい":"飲みたい"}</button>${$("dlg").open?"":`<button class="ghost" data-frec="${sd.rows.indexOf(x)}">このお酒を記録</button>`}</div></div></li>`).join("");
+ /* 人気順：味が近いもの(NEAR未満)だけを人気で並べ、残りは近い順で後ろに。全国の順位→県の順位→近さ */
+ const NEAR=.2,rk=x=>p?(x.r?.[1]||999):x.r?.[0]||(x.r?.[1]?200+x.r[1]:999);
+ if(fso==="pop"){const c=a.filter(z=>z.d<NEAR);if(c.length){c.sort((m,n)=>rk(m.x)-rk(n.x)||m.d-n.d);a.splice(0,c.length,...c)}}
+ document.querySelectorAll("#fso button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.so===fso));
+ $("fm").textContent=a.length?`${a.length}銘柄の中から、${fself?`${fself}に`:"描いた形に"}${fso==="near"?"近い順です。":a[0].d<NEAR?`味が近いお酒を、人気の高い順に並べています。`:"近い順です（味の近いお酒が見つかりませんでした）。"}`:"あてはまるお酒がありませんでした。県やチェックを変えてみてください。";
+ $("fl").innerHTML=a.slice(0,fmax).map(({x,d})=>`<li><svg viewBox="-36 -36 72 72" aria-hidden="true"><polygon points="${PG(Array(6).fill(1),32)}" fill="none" stroke="var(--sub)" stroke-opacity=".5" stroke-width=".8"/><polygon points="${PG(x.q,32)}" fill="var(--aitx)" fill-opacity=".3" stroke="var(--aitx)" stroke-width="1.6"/><polygon points="${PG(fv,32)}" fill="none" stroke="#c8321a" stroke-width="1.4" stroke-dasharray="3 2.5"/></svg><div><h3>${E(x.n)}</h3><span class="sub">${[x.p,x.k].filter(Boolean).map(E).join("・")}・${d<.12?"とても近い":d<.2?"近い":d<.3?"やや近い":"少し違う"}${x.r?.[0]?`・人気 全国${+x.r[0]}位`:x.r?.[1]&&x.p?`・人気 ${E(x.p)}${+x.r[1]}位`:""}</span><div class="tags">${x.t.slice(0,4).map(w=>`<span>${E(w)}</span>`).join("")}</div><div class="bt"><button class="ghost ${wished(x)?"on2":""}" data-fw="${sd.rows.indexOf(x)}" aria-pressed="${wished(x)}">${wished(x)?"✓ 飲みたい":"飲みたい"}</button>${$("dlg").open?"":`<button class="ghost" data-frec="${sd.rows.indexOf(x)}">このお酒を記録</button>`}</div></div></li>`).join("");
  $("fo").hidden=a.length<=fmax}
 let fq=0;const fup=()=>{fdraw();cancelAnimationFrame(fq);fq=requestAnimationFrame(fsearch)};
 function fset(v,self=""){fv=v&&[...v];fself=self;fmax=8;fup()}
 function fopen(v,self){const m=myShape();$("fp").innerHTML=(m?'<button data-fs="me">わたしの好み</button>':"")+PRE_T.map((x,i)=>`<button data-fs="${i}">${x[0]}</button>`).join("");fset(v||fv,v?self:fself);if(!$("fd").open)$("fd").showModal();if(v)$("fd").scrollTop=0;if(!sd)sdLoad().then(fsearch)}
 $("fa").innerHTML='<option value="">全国</option>'+PS.map(p=>`<option>${p}</option>`).join("");
-$("fa").onchange=$("fn").onchange=()=>{fmax=8;fsearch()};$("fo").onclick=()=>{fmax+=12;fsearch()};$("fc").onclick=()=>$("fd").close();
+$("fa").onchange=$("fn").onchange=()=>{fmax=8;fsearch()};$("fso").onclick=e=>{const k=e.target.dataset.so;if(k){fso=k;ls.s("sake-find",k);fmax=8;fsearch()}};$("fo").onclick=()=>{fmax+=12;fsearch()};$("fc").onclick=()=>$("fd").close();
 $("fp").onclick=e=>{const k=e.target.dataset.fs;if(k)fset(k==="me"?myShape():PRE_T[k][1])};
 $("fl").onclick=async e=>{const y=sd?.rows[e.target.dataset.fw];if(y){const on=wished(y);await wput(l=>on?l.filter(w=>!sameW(w,y)):l.concat({id:Date.now(),n:y.n,p:y.p,k:y.k}));const z=wished(y),b=e.target;b.textContent=z?"✓ 飲みたい":"飲みたい";b.classList.toggle("on2",z);b.setAttribute("aria-pressed",z);return}const x=sd?.rows[e.target.dataset.frec];if(x){$("fd").close();open({...fresh0(x.p),name:x.n,kura:x.k},true)}};
 {let lp=null;const at=e=>{const m=$("fx").getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
