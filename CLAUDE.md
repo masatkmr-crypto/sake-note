@@ -14,3 +14,4 @@
 - 焼酎の記録は `kind:"焼酎"`。`kind` が無い記録は日本酒
 - 記録はブラウザの中（IndexedDB の `sakeNote`）にある。保存の形を変えるときは、前の記録が必ず読めるようにする
 - 表ラベルの写真は記録の中（`photo`）、裏ラベルは同じ IndexedDB の `back:記録の番号`。バックアップには両方入れる
+- 味わいのチャートは「さけのわデータ」(https://muro.sakenowa.com/sakenowa-data/)。使っている場所に必ず「さけのわデータを加工して利用しています」と https://sakenowa.com へのリンクを出す。受け取った一覧は IndexedDB の `sakenowa`（30日で取り直し、バックアップには入れない）
