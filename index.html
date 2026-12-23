@@ -57,10 +57,13 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 .memo{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .nomi+.ghost{font-size:14px}.nomi summary{cursor:pointer;color:var(--aitx);font-weight:700;min-height:44px;display:flex;align-items:center}.nomi summary::before{content:"＋ "}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.chips label span{background:var(--soft);border:1px solid transparent;border-radius:99px;padding:6px 14px;min-height:44px;display:inline-flex;align-items:center}
+#seg{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:420px}#seg button{background:none;border:0}#seg [aria-pressed=true]{background:var(--ai);color:#fff;font-weight:700}
+form.wf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0;margin-top:16px;max-width:520px}#wl{list-style:none;margin:8px 0 0;padding:0}#wl li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}#wl svg{width:76px}#wl .ghost{font-size:14px}.bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.on2{background:var(--ai)!important;color:#fff;border-color:transparent!important}
 .find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;margin:16px 0 4px}
 .f,input:not([type=checkbox],[type=radio],[type=file]),select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 12px}
 </style>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>ノート</h2><button class="ghost" data-find>味で探す</button></div><div class="find"><input id="q" type="search" placeholder="銘柄・県・お店・感想で探す" aria-label="探す"><select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="star">好きな順</option><option value="pref">北から順</option></select></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>ノート</h2><button class="ghost" data-find>味で探す</button></div><div id="seg" role="group" aria-label="表示の切り替え"><button data-seg="rec">飲んだ記録</button><button data-seg="wish">飲みたい<span id="wn"></span></button></div>
+<div id="wishv" hidden><form id="wf" class="wf"><input id="wi" list="dl-wish" maxlength="80" placeholder="気になる銘柄を足す" aria-label="気になる銘柄"><datalist id="dl-wish"></datalist><button class="ghost">足す</button></form><ul id="wl"></ul></div><div class="find" id="recf"><input id="q" type="search" placeholder="銘柄・県・お店・感想で探す" aria-label="探す"><select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="star">好きな順</option><option value="pref">北から順</option></select></div>
 <div id="list" class="cards"></div></section>
 <section id="v-award" class="in sec" hidden>
 <style>
@@ -197,8 +200,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.6.0';
+const APP_VERSION='1.7.0';
 const APP_RELEASES=[
+ {v:'1.7.0',date:'2026-12-23',text:'気になるお酒を取っておく「飲みたい」リストができました'},
  {v:'1.6.0',date:'2026-12-23',text:'「味で探す」ができました。飲みたい味を指で描くと、近いお酒が出ます'},
  {v:'1.5.1',date:'2026-12-23',text:'味わいのチャートのデータを受け取れなかったのを直しました'},
  {v:'1.5.0',date:'2026-12-23',text:'銘柄を入れると、味わいのチャートが出るようになりました（さけのわデータを利用）'},
@@ -304,7 +308,7 @@ function sdLoad(force){return sdBusy??=(async()=>{
  try{const x=await fetch("sakenowa.json",{cache:"no-cache"});if(!x.ok)throw 0;const j=await x.json(),rows=j.rows.map(([n,k,p,f,t])=>({n,k,p,f:f||null,t}));
   if(rows.length<100)throw 0;sd={at:Date.now(),date:j.date,rows};await idb("readwrite",s=>s.put(sd,"sakenowa")).catch(()=>{});sdNote()}
  catch{sdNote(sd?"新しいデータは受け取れませんでした。前に受け取ったものを使います。":"データを受け取れませんでした。通信を確かめて、もう一度お試しください。")}
-})().finally(()=>{sdBusy=null;if(F)flavor();if($("fd").open)fopen()})}
+})().finally(()=>{sdBusy=null;if(F)flavor();if($("fd").open)fopen();drawW()})}
 /* 銘柄名で探す。同じ名前が複数あれば蔵元と県で絞り、決めきれなければ出さない */
 function sdFind(n,pref,kura){n=near(n);if(!sd||!n)return null;
  let l=sd.rows.filter(x=>near(x.n)===n);
@@ -315,6 +319,16 @@ function sdFind(n,pref,kura){n=near(n);if(!sd||!n)return null;
  return l.length===1?l[0]:null}
 function radar(v,me){const P=(a,s=.65)=>a.map((x,i)=>{const q=Math.min(1,x/s)*70,z=(i*60-90)*Math.PI/180;return`${(q*Math.cos(z)).toFixed(1)},${(q*Math.sin(z)).toFixed(1)}`}).join(" "),L=AX.map((x,i)=>{const z=(i*60-90)*Math.PI/180,c=Math.cos(z);return`<text x="${(82*c).toFixed(1)}" y="${(83*Math.sin(z)+4).toFixed(1)}" text-anchor="${Math.abs(c)<.1?"middle":c>0?"start":"end"}">${x}</text>`}).join("");
  return`<svg viewBox="-128 -98 256 196" role="img" aria-label="${AX.map((x,i)=>x+Math.round(v[i]*100)).join("、")}" style="font-size:12px"><g fill="none" stroke="var(--sub)" stroke-opacity=".4" stroke-width=".7">${[.333,.667,1].map(k=>`<polygon points="${P(Array(6).fill(k),1)}"/>`).join("")}</g><polygon points="${P(v)}" fill="#c8321a" fill-opacity=".3" stroke="#c8321a" stroke-width="2" stroke-linejoin="round"/>${me?`<polygon points="${P(me)}" fill="none" stroke="var(--aitx)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`:""}<g fill="var(--ink)">${L}</g></svg>`}
+/* 飲みたいリスト：記録とは別に IndexedDB の "wish" に置く。記録したお酒は自動で外れる */
+let W=[],wline=Promise.resolve(),seg="rec";
+const sameW=(a,b)=>near(a.n)===near(b.n)&&(!a.p||!b.p||a.p===b.p),wished=x=>W.some(w=>sameW(w,x));
+const wput=f=>wline=wline.then(async()=>{const n=f(W);await idb("readwrite",s=>s.put(n,"wish"));W=n;drawW()}).catch(()=>toast("保存できませんでした"));
+function drawW(){$("wn").textContent=W.length?`（${W.length}）`:"";
+ $("wl").innerHTML=W.length?[...W].reverse().map(w=>{const x=sdFind(w.n,w.p,w.k);ranks();return`<li>${x?.q?`<svg viewBox="-36 -36 72 72" aria-hidden="true"><polygon points="${PG(Array(6).fill(1),32)}" fill="none" stroke="var(--sub)" stroke-opacity=".5" stroke-width=".8"/><polygon points="${PG(x.q,32)}" fill="#c8321a" fill-opacity=".3" stroke="#c8321a" stroke-width="1.6"/></svg>`:CUP}<div><h3>${E(w.n)}</h3><span class="sub">${[w.p,w.k].filter(Boolean).map(E).join("・")}</span>${x?.t?.length?`<div class="tags">${x.t.slice(0,4).map(y=>`<span>${E(y)}</span>`).join("")}</div>`:""}<div class="bt"><button class="ghost" data-wrec="${+w.id}">出会えた！記録する</button><button class="ghost" data-wdel="${+w.id}">外す</button></div></div></li>`}).join("")+`<li style="display:block;border:0"><p class="sub"><a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています</p></li>`:`<li style="display:block;border:0"><p class="sub">まだありません。「味で探す」で見つけたお酒や、人から聞いた銘柄をここに取っておけます。</p></li>`}
+function showSeg(s){seg=s;$("wishv").hidden=s!=="wish";$("recf").hidden=$("list").hidden=s==="wish";document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===s));if(s==="wish"){drawW();$("dl-wish").innerHTML=opts(new Set([...B.map(b=>b[0]),...(sd?.rows||[]).filter(x=>x.f).map(x=>x.n)]))}}
+$("seg").onclick=e=>{const b=e.target.closest("[data-seg]");if(b)showSeg(b.dataset.seg)};
+$("wf").onsubmit=e=>{e.preventDefault();const n=$("wi").value.trim();if(!n)return;const h=hit(n,"日本酒")||(z=>z&&{pref:z.p,kura:z.k})(sdFind(n)),w={id:Date.now(),n,p:h?.pref||"",k:h?.kura||""};if(wished(w)){toast("もう入っています");return}$("wi").value="";wput(l=>l.concat(w))};
+$("wl").onclick=e=>{const d=e.target.dataset,w=W.find(x=>x.id===+(d.wrec||d.wdel));if(!w)return;if(d.wrec)open({...fresh0(w.p),name:w.n,kura:w.k||"",_wish:w.id},true);else{const i=W.indexOf(w);wput(l=>l.filter(x=>x.id!==w.id)).then(()=>toast(`「${w.n}」を外しました`,"元に戻す",()=>wput(l=>[...l.slice(0,i),w,...l.slice(i)])))}};
 /* 味で探す：各軸を「全銘柄の中での順位(0〜1)」に直し、描いた形との距離が近い順に出す */
 let pq=null,fv=null,fmax=8,fself="";
 function ranks(){if(!sd)return[];if(pq?.of===sd)return pq.l;const l=sd.rows.filter(x=>x.f),s=AX.map((_,i)=>l.map(x=>x.f[i]).sort((a,b)=>a-b));
@@ -332,7 +346,7 @@ function fsearch(){const l=ranks(),p=$("fa").value,nw=$("fn").checked;if(!l.leng
  const met=new Set(S("日本酒").map(r=>nk(r.kura)).filter(Boolean));
  const a=l.filter(x=>(!p||x.p===p)&&!(nw&&(!x.k||met.has(nk(x.k))))&&x.n!==fself).map(x=>({x,d:Math.sqrt(x.q.reduce((s,q,i)=>s+(q-fv[i])**2,0)/6)})).sort((a,b)=>a.d-b.d);
  $("fm").textContent=a.length?`${a.length}銘柄の中から、${fself?`${fself}に`:"描いた形に"}近い順です。`:"あてはまるお酒がありませんでした。県やチェックを変えてみてください。";
- $("fl").innerHTML=a.slice(0,fmax).map(({x,d})=>`<li><svg viewBox="-36 -36 72 72" aria-hidden="true"><polygon points="${PG(Array(6).fill(1),32)}" fill="none" stroke="var(--sub)" stroke-opacity=".5" stroke-width=".8"/><polygon points="${PG(x.q,32)}" fill="var(--aitx)" fill-opacity=".3" stroke="var(--aitx)" stroke-width="1.6"/><polygon points="${PG(fv,32)}" fill="none" stroke="#c8321a" stroke-width="1.4" stroke-dasharray="3 2.5"/></svg><div><h3>${E(x.n)}</h3><span class="sub">${[x.p,x.k].filter(Boolean).map(E).join("・")}・${d<.12?"とても近い":d<.2?"近い":d<.3?"やや近い":"少し違う"}</span><div class="tags">${x.t.slice(0,4).map(w=>`<span>${E(w)}</span>`).join("")}</div>${$("dlg").open?"":`<button class="ghost" data-frec="${sd.rows.indexOf(x)}">このお酒を記録</button>`}</div></li>`).join("");
+ $("fl").innerHTML=a.slice(0,fmax).map(({x,d})=>`<li><svg viewBox="-36 -36 72 72" aria-hidden="true"><polygon points="${PG(Array(6).fill(1),32)}" fill="none" stroke="var(--sub)" stroke-opacity=".5" stroke-width=".8"/><polygon points="${PG(x.q,32)}" fill="var(--aitx)" fill-opacity=".3" stroke="var(--aitx)" stroke-width="1.6"/><polygon points="${PG(fv,32)}" fill="none" stroke="#c8321a" stroke-width="1.4" stroke-dasharray="3 2.5"/></svg><div><h3>${E(x.n)}</h3><span class="sub">${[x.p,x.k].filter(Boolean).map(E).join("・")}・${d<.12?"とても近い":d<.2?"近い":d<.3?"やや近い":"少し違う"}</span><div class="tags">${x.t.slice(0,4).map(w=>`<span>${E(w)}</span>`).join("")}</div><div class="bt"><button class="ghost ${wished(x)?"on2":""}" data-fw="${sd.rows.indexOf(x)}" aria-pressed="${wished(x)}">${wished(x)?"✓ 飲みたい":"飲みたい"}</button>${$("dlg").open?"":`<button class="ghost" data-frec="${sd.rows.indexOf(x)}">このお酒を記録</button>`}</div></div></li>`).join("");
  $("fo").hidden=a.length<=fmax}
 let fq=0;const fup=()=>{fdraw();cancelAnimationFrame(fq);fq=requestAnimationFrame(fsearch)};
 function fset(v,self=""){fv=v&&[...v];fself=self;fmax=8;fup()}
@@ -340,7 +354,7 @@ function fopen(v,self){const m=myShape();$("fp").innerHTML=(m?'<button data-fs="
 $("fa").innerHTML='<option value="">全国</option>'+PS.map(p=>`<option>${p}</option>`).join("");
 $("fa").onchange=$("fn").onchange=()=>{fmax=8;fsearch()};$("fo").onclick=()=>{fmax+=12;fsearch()};$("fc").onclick=()=>$("fd").close();
 $("fp").onclick=e=>{const k=e.target.dataset.fs;if(k)fset(k==="me"?myShape():PRE_T[k][1])};
-$("fl").onclick=e=>{const x=sd?.rows[e.target.dataset.frec];if(x){$("fd").close();open({...fresh0(x.p),name:x.n,kura:x.k},true)}};
+$("fl").onclick=async e=>{const y=sd?.rows[e.target.dataset.fw];if(y){const on=wished(y);await wput(l=>on?l.filter(w=>!sameW(w,y)):l.concat({id:Date.now(),n:y.n,p:y.p,k:y.k}));const z=wished(y),b=e.target;b.textContent=z?"✓ 飲みたい":"飲みたい";b.classList.toggle("on2",z);b.setAttribute("aria-pressed",z);return}const x=sd?.rows[e.target.dataset.frec];if(x){$("fd").close();open({...fresh0(x.p),name:x.n,kura:x.k},true)}};
 {let lp=null;const at=e=>{const m=$("fx").getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
  const put1=([x,y])=>{const d=Math.hypot(x,y)/70;if(d<.06){if(lp.ax>=0)fv[lp.ax]=0;return}const i=Math.round(((Math.atan2(y,x)*180/Math.PI+90+360)%360)/60)%6,z=(i*60-90)*Math.PI/180;let g=Math.abs(Math.atan2(y,x)-z);g=Math.min(g,2*Math.PI-g);
   /* 通りすぎるときは、軸にいちばん近い所の高さを採る */
@@ -395,7 +409,8 @@ form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name)return;$("save")
  if(F._new){r.at=Date.now();r.date=r.date||day();if(F._temp||F.met==="お店で飲んだ")r.drinks=[{d:r.date,t:F._temp||""}]}else if(r.met!==R.find(x=>x.id===r.id)?.met)delete r.done;delete r.home;
  if(F._back){try{await idb("readwrite",s=>s.put(F._back,"back:"+r.id));r.back=true}catch{toast("裏ラベルの写真を保存できませんでした");$("save").disabled=false;return}}else if(F._back===null)delete r.back;
  if(r.pref){sel=r.pref;mk=kd(r)}
- if(await put(r)){$("dlg").close();F=null;if($("toast").hidden)toast("保存しました")}else $("save").disabled=false};
+ const wid=F._wish,isN=F._new;
+ if(await put(r)){$("dlg").close();F=null;if(isN&&kd(r)==="日本酒"){const g=w=>w.id===wid||sameW(w,{n:r.name,p:r.pref});if(W.some(g))wput(l=>l.filter(w=>!g(w)))}if($("toast").hidden)toast("保存しました")}else $("save").disabled=false};
 $("close").onclick=()=>$("dlg").close();$("dlg").onclose=()=>{F=null};
 $("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(r&&await rm(r))$("dlg").close()};
 $("add").onclick=()=>open(fresh0("",tab==="map"?mk:""),true);
@@ -410,18 +425,18 @@ $("q").oninput=$("sort").onchange=drawList;
 $("m"+(mode?1:0)).checked=true;for(const i of[0,1])$("m"+i).onchange=()=>{mode=!!i;ls.s("sake-mode",i)};
 $("s"+(sho?1:0)).checked=true;for(const i of[0,1])$("s"+i).onchange=()=>{sho=!!i;ls.s("sake-shochu",i);seen=null;draw()};
 $("out").onclick=async()=>{const backs={};for(const x of R)if(x.back){const d=await backOf(x.id).catch(()=>null);if(d)backs[x.id]=d}
- const data=JSON.stringify({app:"sake-note",version:1,notes:R,backs}),filename=`sake-backup-${day()}.json`;
+ const data=JSON.stringify({app:"sake-note",version:1,notes:R,backs,wish:W}),filename=`sake-backup-${day()}.json`;
  if(window.claude){try{const d=await claude.use("downloads");if(!d)throw 0;await d.save({filename,data});}catch{toast("書き出しませんでした")}}
  else{const f=new File([data],filename,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=="AbortError")toast("書き出せませんでした")}return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=filename;a.click()}};
 $("in").onclick=()=>$("file").click();
-$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let l,bk={};try{const j=JSON.parse(await f.text());l=j.notes;bk=j.backs||{};if(!Array.isArray(l))throw 0}catch{return toast("このファイルは読み込めませんでした")}
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let l,bk={};try{const j=JSON.parse(await f.text());l=j.notes;bk=j.backs||{};if(Array.isArray(l)&&Array.isArray(j.wish)){const s=v=>typeof v==="string"?v.slice(0,80):"",a=j.wish.filter(w=>w&&s(w.n)).map((w,i)=>({id:+w.id||Date.now()+i,n:s(w.n),p:P[w.p]?w.p:"",k:s(w.k)})).filter(w=>!wished(w)&&!W.some(x=>x.id===w.id));if(a.length)await wput(l=>l.concat(a))}if(!Array.isArray(l))throw 0}catch{return toast("このファイルは読み込めませんでした")}
  const S=v=>typeof v==="string",n=l.filter(r=>r&&S(r.id)&&/^[\w-]{1,60}$/.test(r.id)&&S(r.name)&&!R.some(x=>x.id===r.id));let k=0;
  for(const r of n){r.words=Array.isArray(r.words)?r.words.filter(S):[];r.drinks=Array.isArray(r.drinks)?r.drinks.filter(d=>d&&S(d.d)):[];r.star=Math.min(5,Math.max(0,r.star|0));delete r.back;if(isImg(bk[r.id])){try{await idb("readwrite",s=>s.put(bk[r.id],"back:"+r.id));r.back=true}catch{}}if(!await put(r))return;k++}
  toast(k?`${k}件を追加しました`:"新しい記録はありませんでした")};
 addEventListener("claude:export",e=>e.detail.setRows("#list",R.map(r=>({銘柄:r.name,県:r.pref||"",蔵元:r.kura||"",種類:r.type||"",お店:r.shop||"",好み:String(r.star||""),感想:(r.words||[]).join("、"),ひとこと:r.memo||"",日付:r.date||"",お酒:kd(r)}))));
 
 async function load(){
- if(!window.claude){$("where").textContent="記録はこのブラウザの中にだけ保存されます。機種変更の前に書き出してください。Safariで開いたときと、ホーム画面に追加したときとでは記録が別々になるので、いつも同じ開き方で使ってください。";try{R=await idb("readonly",s=>s.get("notes"))||[];ready=true;navigator.storage?.persist?.();draw();const sv=ls.g("sake-version");if(sv!==APP_VERSION){if(sv||R.length)toast(`新しくなりました。${APP_RELEASES[0].text}`);ls.s("sake-version",APP_VERSION)}}catch{$("pref").innerHTML="<p>記録を読み込めませんでした。開き直してください。</p>"}return}
+ if(!window.claude){$("where").textContent="記録はこのブラウザの中にだけ保存されます。機種変更の前に書き出してください。Safariで開いたときと、ホーム画面に追加したときとでは記録が別々になるので、いつも同じ開き方で使ってください。";try{R=await idb("readonly",s=>s.get("notes"))||[];ready=true;navigator.storage?.persist?.();draw();W=await idb("readonly",s=>s.get("wish")).catch(()=>null)||[];drawW();const sv=ls.g("sake-version");if(sv!==APP_VERSION){if(sv||R.length)toast(`新しくなりました。${APP_RELEASES[0].text}`);ls.s("sake-version",APP_VERSION)}}catch{$("pref").innerHTML="<p>記録を読み込めませんでした。開き直してください。</p>"}return}
  $("where").textContent="記録は自分だけに見える形で保存され、スマホでもパソコンでも同じ記録が見られます。読み込むと、今の記録に足されます。";
  const bad=()=>{if(!ready)$("pref").innerHTML="<p>記録を読み込めませんでした。通信を確かめて、開き直してください。</p>"},t=setTimeout(bad,12000);
  try{const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]),id=await user?.id();if(!db||!id)throw 0;
@@ -434,6 +449,7 @@ sdNote();setTimeout(()=>sdLoad(),1500);
 let chk=0;async function newer(){if(window.claude||!/^http/.test(location.protocol)||Date.now()-chk<6e4)return;chk=Date.now();
  try{const x=await fetch(location.pathname,{cache:"reload"}),v=x.ok&&(await x.text()).match(/const APP_VERSION='([\d.]+)'/)?.[1];if(v&&v!==APP_VERSION&&!F)toast("新しい版があります","切り替える",()=>location.reload(),true)}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)newer()});setTimeout(newer,4000);
+showSeg("rec");
 const h=window.claude?.hot;h?.snapshot?.(()=>{if(F)collect();return{tab,F}});
 h?.ready?h.ready(start):start(h?.data);
 }
