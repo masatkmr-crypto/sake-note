@@ -182,8 +182,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.5.1';
 const APP_RELEASES=[
+ {v:'1.5.1',date:'2026-12-23',text:'味わいのチャートのデータを受け取れなかったのを直しました'},
  {v:'1.5.0',date:'2026-12-23',text:'銘柄を入れると、味わいのチャートが出るようになりました（さけのわデータを利用）'},
  {v:'1.4.0',date:'2026-12-23',text:'裏ラベルの写真も残せるように。裏ラベルの文字を入れると、蔵元やお米などが自動で入ります'},
  {v:'1.3.1',date:'2026-12-23',text:'「飲みきった」にしたお酒を、ノートから「いま家にあるお酒」に戻せるようになりました'},
@@ -276,18 +277,16 @@ const fresh0=(p,k)=>({...(k==="焼酎"?{kind:k}:{}),id:"s"+Date.now().toString(3
 function collect(){TX().forEach(k=>F[k]=form.elements[k].value.trim());F.met=form.elements.met.value;F._temp=form.elements.temp.value;F.words=[...document.querySelectorAll("#form [name=words]:checked")].map(e=>e.value)}
 const hit=(n,k)=>S(k).find(r=>r.name===n&&r.pref)||(b=>b&&{pref:b[1],kura:b[2],type:b[3]||""})(K[k].b.filter(b=>b[0].length>1?n.includes(b[0]):n===b[0]||n.startsWith(b[0]+" ")||n.startsWith(b[0]+"　")).sort((a,b)=>b[0].length-a[0].length)[0]);
 $("name").oninput=e=>{auto(e.target.value.trim())};
-/* さけのわデータ：一覧を受け取るだけで、自分の記録は送らない。7日ごとに裏で取り直し、IndexedDB の "sakenowa" に置く */
-const SD="https://muro.sakenowa.com/sakenowa-data/api/",AX=["華やか","芳醇","重厚","穏やか","ドライ","軽快"];let sd=null,sdBusy=null;
-const sdNote=x=>{$("sdst").textContent=x||(sd?`${sd.rows.length}銘柄のデータがあります（${jd(day(new Date(sd.at)))}に受け取り）。`:"まだデータを受け取っていません。")};
+/* さけのわデータ：GitHub側で週に一度まとめた sakenowa.json を読む（tools/sakenowa.mjs）。アプリから直接は受け取れないため。7日ごとに裏で読み直し、IndexedDB の "sakenowa" に置く */
+const AX=["華やか","芳醇","重厚","穏やか","ドライ","軽快"];let sd=null,sdBusy=null;
+const sdNote=x=>{$("sdst").textContent=x||(sd?`${sd.rows.length}銘柄のデータがあります（${jd(sd.date||day(new Date(sd.at)))}の内容）。`:"まだデータを受け取っていません。")};
 const near=n=>nk(n).toLowerCase();
 function sdLoad(force){return sdBusy??=(async()=>{
  try{sd??=await idb("readonly",s=>s.get("sakenowa"))||null}catch{}sdNote();
  if(!force&&sd&&Date.now()-sd.at<7*864e5)return;
  sdNote("受け取っています…");
- try{const [b,w,a,c,g,h]=await Promise.all(["brands","breweries","areas","flavor-charts","flavor-tags","brand-flavor-tags"].map(async p=>{const x=await fetch(SD+p);if(!x.ok)throw 0;return x.json()}));
-  const W=new Map(w.breweries.map(x=>[x.id,x])),A=new Map(a.areas.map(x=>[x.id,PS.find(p=>x.name.startsWith(p))||""])),C=new Map(c.flavorCharts.map(x=>[x.brandId,[1,2,3,4,5,6].map(i=>Math.round(x["f"+i]*1e3)/1e3)])),G=new Map(g.tags.map(x=>[x.id,x.tag])),H=new Map(h.flavorTags.map(x=>[x.brandId,x.tagIds]));
-  const rows=b.brands.filter(x=>x.name).map(x=>{const k=W.get(x.breweryId);return{n:String(x.name),k:String(k?.name||""),p:A.get(k?.areaId)||"",f:C.get(x.id)||null,t:(H.get(x.id)||[]).slice(0,5).map(i=>G.get(i)).filter(Boolean).map(String)}});
-  if(rows.length<100)throw 0;sd={at:Date.now(),rows};await idb("readwrite",s=>s.put(sd,"sakenowa")).catch(()=>{});sdNote()}
+ try{const x=await fetch("sakenowa.json",{cache:"no-cache"});if(!x.ok)throw 0;const j=await x.json(),rows=j.rows.map(([n,k,p,f,t])=>({n,k,p,f:f||null,t}));
+  if(rows.length<100)throw 0;sd={at:Date.now(),date:j.date,rows};await idb("readwrite",s=>s.put(sd,"sakenowa")).catch(()=>{});sdNote()}
  catch{sdNote(sd?"新しいデータは受け取れませんでした。前に受け取ったものを使います。":"データを受け取れませんでした。通信を確かめて、もう一度お試しください。")}
 })().finally(()=>{sdBusy=null;if(F)flavor()})}
 /* 銘柄名で探す。同じ名前が複数あれば蔵元と県で絞り、決めきれなければ出さない */
