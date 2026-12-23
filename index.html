@@ -33,6 +33,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 .kl{list-style:none;padding:0!important}.kl button{margin-inline-end:12px}
 #map g{pointer-events:none}#map g.new{opacity:0;animation:pon 1.8s cubic-bezier(.2,1.6,.4,1);transform-box:fill-box;transform-origin:center}
 @keyframes pon{0%{transform:scale(6);opacity:0}35%{transform:scale(1);opacity:1}75%{transform:scale(1);opacity:1}100%{opacity:0}}
+#fgo{margin-top:22px;width:100%;display:flex;gap:14px;align-items:center;text-align:start;background:var(--soft);border:0;border-radius:12px;padding:12px 16px;font-size:14px}#fgo b{font-size:18px}
 #pref{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff55}#pref p{margin:6px 0 12px}
 #pref li button{background:none;border:0;color:#fff;text-align:start;text-decoration:underline;text-underline-offset:4px;padding:0}#pref ul{margin:0 0 8px;padding-inline-start:20px}
 @media(max-width:620px){.sea .in{grid-template-columns:minmax(0,1fr);padding-block:20px}#map{order:2;max-height:none;position:static}#pref{order:3;margin:0}#cnt{margin-top:8px}#cnt b{font-size:52px}#leg{order:1;margin:0;max-width:none}.sea .in>div{display:contents}}
@@ -43,6 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 <div id="pref" aria-live="polite"></div></div>
 <svg id="map" viewBox="100 0 338 384" role="group" aria-label="日本地図。県を押すと出会ったお酒が出ます"></svg>
 </div></div>
+<div class="in"><button id="fgo" data-find><svg viewBox="-24 -24 48 48" width="52" height="52" aria-hidden="true"><path d="M0-20 17-10V10L0 20-17 10V-10Z" fill="none" stroke="currentColor" stroke-opacity=".5"/><path d="M0-17 12-7 6 4 0 9-9 5-14-8Z" fill="#c8321a" fill-opacity=".35" stroke="#c8321a" stroke-width="2" stroke-linejoin="round"/></svg><span><b>味で探す</b><br>飲みたい味を指で描くと、近いお酒が出ます</span></button></div>
 <div class="in sec"><h2>いま家にあるお酒</h2><div id="shelf"></div></div>
 </section>
 <section id="v-list" class="in sec" hidden>
@@ -58,7 +60,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 .find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;margin:16px 0 4px}
 .f,input:not([type=checkbox],[type=radio],[type=file]),select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 12px}
 </style>
-<h2>ノート</h2><div class="find"><input id="q" type="search" placeholder="銘柄・県・お店・感想で探す" aria-label="探す"><select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="star">好きな順</option><option value="pref">北から順</option></select></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>ノート</h2><button class="ghost" data-find>味で探す</button></div><div class="find"><input id="q" type="search" placeholder="銘柄・県・お店・感想で探す" aria-label="探す"><select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="star">好きな順</option><option value="pref">北から順</option></select></div>
 <div id="list" class="cards"></div></section>
 <section id="v-award" class="in sec" hidden>
 <style>
@@ -112,6 +114,19 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 <div><label class="l" for="type">種類</label><select id="type" name="type"></select></div>
 <div id="deep" class="two"></div>
 <div class="ft"><button type="button" class="ghost" id="del">消す</button><button class="main" id="save">保存する</button></div></form></dialog>
+<dialog id="fd" aria-labelledby="fh"><style>
+#fd>div{padding:20px max(16px,4%)}#fd .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#fx{display:block;width:100%;max-width:380px;margin:4px auto 0;touch-action:none;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#fx [role=slider]{cursor:grab}#fx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
+#fd .chips{justify-content:center;margin:10px 0}#fd .chips button{font-size:14px}
+#ff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;margin-top:14px}#ff label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}#ff input{width:20px;height:20px;accent-color:#c8321a}
+#fl{list-style:none;margin:8px 0 0;padding:0}#fl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}#fl svg{width:84px}#fl .ghost{font-size:14px;margin-top:6px}
+</style><div><div class="hd"><h2 id="fh">味で探す</h2><button class="ghost" id="fc">閉じる</button></div>
+<p class="sub" style="margin-top:6px">六角形の上を、指でぐるっとなぞってください。外側ほど強い味です。</p>
+<svg id="fx" viewBox="-128 -100 256 200" role="group" aria-label="飲みたい味の形"></svg>
+<div class="chips" id="fp"></div>
+<div id="ff"><select id="fa" aria-label="県でしぼる"></select><label><input type="checkbox" id="fn">まだ出会っていない蔵</label></div>
+<p class="sub" id="fm" aria-live="polite" style="margin-top:10px"></p><ul id="fl"></ul><div style="text-align:center"><button class="ghost" id="fo" hidden>もっと見る</button></div>
+<p class="sub" style="margin-top:16px">全国の銘柄の中で、その味がどれくらい強いかで描いています。記録の中のチャートとは形が少し違います。<br><a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています</p></div></dialog>
 <dialog id="big" aria-label="ラベルの写真"><img id="bimg" alt="ラベルの写真"><div><button class="ghost" id="bre">撮り直す</button><button class="ghost" id="bcl">閉じる</button></div></dialog>
 <script>
 {
@@ -182,8 +197,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.5.1';
+const APP_VERSION='1.6.0';
 const APP_RELEASES=[
+ {v:'1.6.0',date:'2026-12-23',text:'「味で探す」ができました。飲みたい味を指で描くと、近いお酒が出ます'},
  {v:'1.5.1',date:'2026-12-23',text:'味わいのチャートのデータを受け取れなかったのを直しました'},
  {v:'1.5.0',date:'2026-12-23',text:'銘柄を入れると、味わいのチャートが出るようになりました（さけのわデータを利用）'},
  {v:'1.4.0',date:'2026-12-23',text:'裏ラベルの写真も残せるように。裏ラベルの文字を入れると、蔵元やお米などが自動で入ります'},
@@ -288,7 +304,7 @@ function sdLoad(force){return sdBusy??=(async()=>{
  try{const x=await fetch("sakenowa.json",{cache:"no-cache"});if(!x.ok)throw 0;const j=await x.json(),rows=j.rows.map(([n,k,p,f,t])=>({n,k,p,f:f||null,t}));
   if(rows.length<100)throw 0;sd={at:Date.now(),date:j.date,rows};await idb("readwrite",s=>s.put(sd,"sakenowa")).catch(()=>{});sdNote()}
  catch{sdNote(sd?"新しいデータは受け取れませんでした。前に受け取ったものを使います。":"データを受け取れませんでした。通信を確かめて、もう一度お試しください。")}
-})().finally(()=>{sdBusy=null;if(F)flavor()})}
+})().finally(()=>{sdBusy=null;if(F)flavor();if($("fd").open)fopen()})}
 /* 銘柄名で探す。同じ名前が複数あれば蔵元と県で絞り、決めきれなければ出さない */
 function sdFind(n,pref,kura){n=near(n);if(!sd||!n)return null;
  let l=sd.rows.filter(x=>near(x.n)===n);
@@ -299,10 +315,45 @@ function sdFind(n,pref,kura){n=near(n);if(!sd||!n)return null;
  return l.length===1?l[0]:null}
 function radar(v,me){const P=(a,s=.65)=>a.map((x,i)=>{const q=Math.min(1,x/s)*70,z=(i*60-90)*Math.PI/180;return`${(q*Math.cos(z)).toFixed(1)},${(q*Math.sin(z)).toFixed(1)}`}).join(" "),L=AX.map((x,i)=>{const z=(i*60-90)*Math.PI/180,c=Math.cos(z);return`<text x="${(82*c).toFixed(1)}" y="${(83*Math.sin(z)+4).toFixed(1)}" text-anchor="${Math.abs(c)<.1?"middle":c>0?"start":"end"}">${x}</text>`}).join("");
  return`<svg viewBox="-128 -98 256 196" role="img" aria-label="${AX.map((x,i)=>x+Math.round(v[i]*100)).join("、")}" style="font-size:12px"><g fill="none" stroke="var(--sub)" stroke-opacity=".4" stroke-width=".7">${[.333,.667,1].map(k=>`<polygon points="${P(Array(6).fill(k),1)}"/>`).join("")}</g><polygon points="${P(v)}" fill="#c8321a" fill-opacity=".3" stroke="#c8321a" stroke-width="2" stroke-linejoin="round"/>${me?`<polygon points="${P(me)}" fill="none" stroke="var(--aitx)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`:""}<g fill="var(--ink)">${L}</g></svg>`}
+/* 味で探す：各軸を「全銘柄の中での順位(0〜1)」に直し、描いた形との距離が近い順に出す */
+let pq=null,fv=null,fmax=8,fself="";
+function ranks(){if(!sd)return[];if(pq?.of===sd)return pq.l;const l=sd.rows.filter(x=>x.f),s=AX.map((_,i)=>l.map(x=>x.f[i]).sort((a,b)=>a-b));
+ const lo=(a,v)=>{let b=0,e=a.length;while(b<e){const m=(b+e)>>1;a[m]<v?b=m+1:e=m}return b};
+ l.forEach(x=>x.q=x.f.map((v,i)=>lo(s[i],v)/(l.length-1)));pq={of:sd,l};return l}
+const PT=(i,v,R=70)=>{const z=(i*60-90)*Math.PI/180;return[(R*v*Math.cos(z)).toFixed(1),(R*v*Math.sin(z)).toFixed(1)]},PG=(v,R)=>v.map((x,i)=>PT(i,x,R).join()).join(" ");
+const PRE_T=[["華やかで軽い",[.95,.45,.15,.35,.25,.9]],["すっきり辛口",[.25,.3,.35,.5,.95,.7]],["芳醇でどっしり",[.2,.9,.95,.4,.5,.1]],["穏やかでやさしい",[.35,.5,.35,.95,.35,.5]]];
+function myShape(){ranks();const l=S("日本酒").filter(r=>r.star>3).map(r=>sdFind(r.name,r.pref,r.kura)?.q).filter(Boolean);return l.length>2?AX.map((_,i)=>l.reduce((a,q)=>a+q[i],0)/l.length):null}
+function fdraw(){const v=fv||Array(6).fill(.5);
+ if(!$("fx").firstChild){$("fx").innerHTML=`<g fill="none" stroke="var(--sub)" stroke-opacity=".45" stroke-width=".7">${[.25,.5,.75,1].map(k=>`<polygon points="${PG(Array(6).fill(k))}"/>`).join("")}${AX.map((_,i)=>`<path d="M0 0L${PT(i,1).join(" ")}"/>`).join("")}</g><g fill="var(--ink)">${AX.map((x,i)=>{const z=(i*60-90)*Math.PI/180,c=Math.cos(z);return`<text x="${(80*c).toFixed(1)}" y="${(85*Math.sin(z)+4).toFixed(1)}" text-anchor="${Math.abs(c)<.1?"middle":c>0?"start":"end"}">${x}</text>`}).join("")}</g><polygon id="fpoly" fill="#c8321a" fill-opacity=".28" stroke="#c8321a" stroke-width="2.5" stroke-linejoin="round"/>${AX.map((x,i)=>`<circle r="6.5" data-ax="${i}" fill="#c8321a" stroke="var(--bg)" stroke-width="2" tabindex="0" role="slider" aria-label="${x}" aria-valuemin="0" aria-valuemax="100"/>`).join("")}`}
+ $("fpoly").setAttribute("points",PG(v));$("fpoly").style.opacity=fv?1:.35;
+ document.querySelectorAll("#fx [data-ax]").forEach((c,i)=>{const [x,y]=PT(i,v[i]);c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("aria-valuenow",Math.round(v[i]*100))})}
+function fsearch(){const l=ranks(),p=$("fa").value,nw=$("fn").checked;if(!l.length){$("fm").textContent=sdBusy?"味わいのデータを受け取っています。少しお待ちください。":"味わいのデータがまだありません。設定の「データを取り直す」を押してください。";$("fl").innerHTML="";$("fo").hidden=true;return}
+ if(!fv){$("fm").textContent="なぞるか、上のボタンから選んでください。";$("fl").innerHTML="";$("fo").hidden=true;return}
+ const met=new Set(S("日本酒").map(r=>nk(r.kura)).filter(Boolean));
+ const a=l.filter(x=>(!p||x.p===p)&&!(nw&&(!x.k||met.has(nk(x.k))))&&x.n!==fself).map(x=>({x,d:Math.sqrt(x.q.reduce((s,q,i)=>s+(q-fv[i])**2,0)/6)})).sort((a,b)=>a.d-b.d);
+ $("fm").textContent=a.length?`${a.length}銘柄の中から、${fself?`${fself}に`:"描いた形に"}近い順です。`:"あてはまるお酒がありませんでした。県やチェックを変えてみてください。";
+ $("fl").innerHTML=a.slice(0,fmax).map(({x,d})=>`<li><svg viewBox="-36 -36 72 72" aria-hidden="true"><polygon points="${PG(Array(6).fill(1),32)}" fill="none" stroke="var(--sub)" stroke-opacity=".5" stroke-width=".8"/><polygon points="${PG(x.q,32)}" fill="var(--aitx)" fill-opacity=".3" stroke="var(--aitx)" stroke-width="1.6"/><polygon points="${PG(fv,32)}" fill="none" stroke="#c8321a" stroke-width="1.4" stroke-dasharray="3 2.5"/></svg><div><h3>${E(x.n)}</h3><span class="sub">${[x.p,x.k].filter(Boolean).map(E).join("・")}・${d<.12?"とても近い":d<.2?"近い":d<.3?"やや近い":"少し違う"}</span><div class="tags">${x.t.slice(0,4).map(w=>`<span>${E(w)}</span>`).join("")}</div>${$("dlg").open?"":`<button class="ghost" data-frec="${sd.rows.indexOf(x)}">このお酒を記録</button>`}</div></li>`).join("");
+ $("fo").hidden=a.length<=fmax}
+let fq=0;const fup=()=>{fdraw();cancelAnimationFrame(fq);fq=requestAnimationFrame(fsearch)};
+function fset(v,self=""){fv=v&&[...v];fself=self;fmax=8;fup()}
+function fopen(v,self){const m=myShape();$("fp").innerHTML=(m?'<button data-fs="me">わたしの好み</button>':"")+PRE_T.map((x,i)=>`<button data-fs="${i}">${x[0]}</button>`).join("");fset(v||fv,v?self:fself);if(!$("fd").open)$("fd").showModal();if(v)$("fd").scrollTop=0;if(!sd)sdLoad().then(fsearch)}
+$("fa").innerHTML='<option value="">全国</option>'+PS.map(p=>`<option>${p}</option>`).join("");
+$("fa").onchange=$("fn").onchange=()=>{fmax=8;fsearch()};$("fo").onclick=()=>{fmax+=12;fsearch()};$("fc").onclick=()=>$("fd").close();
+$("fp").onclick=e=>{const k=e.target.dataset.fs;if(k)fset(k==="me"?myShape():PRE_T[k][1])};
+$("fl").onclick=e=>{const x=sd?.rows[e.target.dataset.frec];if(x){$("fd").close();open({...fresh0(x.p),name:x.n,kura:x.k},true)}};
+{let lp=null;const at=e=>{const m=$("fx").getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
+ const put1=([x,y])=>{const d=Math.hypot(x,y)/70;if(d<.06){if(lp.ax>=0)fv[lp.ax]=0;return}const i=Math.round(((Math.atan2(y,x)*180/Math.PI+90+360)%360)/60)%6,z=(i*60-90)*Math.PI/180;let g=Math.abs(Math.atan2(y,x)-z);g=Math.min(g,2*Math.PI-g);
+  /* 通りすぎるときは、軸にいちばん近い所の高さを採る */
+  if(lp.ax!==i){lp.ax=i;lp.g=9}if(g>.17&&g>lp.g+.07)return;lp.g=Math.min(lp.g,g);fv[i]=Math.min(1,Math.max(0,(x*Math.cos(z)+y*Math.sin(z))/70))};
+ $("fx").onpointerdown=e=>{e.preventDefault();try{$("fx").setPointerCapture(e.pointerId)}catch{}fv??=Array(6).fill(.5);fself="";fmax=8;lp={p:at(e),ax:-1,g:9};put1(lp.p);fup()};
+ $("fx").onpointermove=e=>{if(!lp)return;const b=at(e),a=lp.p,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4);for(let i=1;i<=n;i++)put1([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);lp.p=b;fup()};
+ $("fx").onpointerup=$("fx").onpointercancel=()=>{lp=null};
+ $("fx").onkeydown=e=>{const i=e.target.dataset?.ax,s={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[e.key];if(i==null||!s)return;e.preventDefault();fv??=Array(6).fill(.5);fself="";fv[i]=Math.min(1,Math.max(0,fv[i]+s));fup()}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-find]"))fopen();const s=e.target.closest("[data-sim]");if(s){ranks();const x=sdFind($("name").value,$("pref2").value,$("kura").value);if(x?.q)fopen(x.q,x.n)}});
 /* ★4以上をつけた日本酒の平均。3本そろったら点線で重ねる */
 function myTaste(){const l=S("日本酒").filter(r=>r.star>3&&r.id!==F?.id).map(r=>sdFind(r.name,r.pref,r.kura)?.f).filter(Boolean);return l.length>2?AX.map((_,i)=>l.reduce((a,f)=>a+f[i],0)/l.length):null}
 function flavor(){const x=kd(F)==="日本酒"&&sdFind($("name").value,$("pref2").value,$("kura").value),b=$("flv");b.hidden=!x?.f;if(!x?.f)return;const me=myTaste();
- b.innerHTML=`<div class="tags">${x.t.map(w=>`<span>${E(w)}</span>`).join("")}</div>${radar(x.f,me)}<p class="sub">${E(x.n)}の味わい（みんなの感想から）。${me?"青い点線は、★4以上をつけたお酒の平均です。":""}<br><a href="https://sakenowa.com" target="_blank" rel="noopener">さけのわデータ</a>を加工して利用しています</p>`}
+ b.innerHTML=`<div class="tags">${x.t.map(w=>`<span>${E(w)}</span>`).join("")}</div>${radar(x.f,me)}<p class="sub">${E(x.n)}の味わい（みんなの感想から）。${me?"青い点線は、★4以上をつけたお酒の平均です。":""}<br><a href="https://sakenowa.com" target="_blank" rel="noopener">さけのわデータ</a>を加工して利用しています</p><div style="text-align:center;margin-top:8px"><button type="button" class="ghost" data-sim>似たお酒を探す</button></div>`}
 $("sdre").onclick=()=>sdLoad(true);for(const i of["pref2","kura"])$(i).addEventListener("input",()=>flavor());
 function auto(n){const kn=kd(F),z=kn==="日本酒"?sdFind(n):null,h=hit(n,kn)||(z&&{pref:z.p,kura:z.k});for(const [i,k] of [["pref2","pref"],["kura","kura"],...(kn==="焼酎"?[["type","type"]]:[])]){const x=$(i);if(!x.value||x.value===F["_a"+k]){x.value=h?.[k]||(F["_a"+k]?"":x.value);F["_a"+k]=h?.[k]||""}}flavor()}
 $("c-kind").onchange=e=>{collect();if(e.target.value==="焼酎")F.kind="焼酎";else delete F.kind;for(const k of["pref","kura","type"])if(F[k]&&F[k]===F["_a"+k]){F[k]="";F["_a"+k]=""}fill();auto(F.name)};
