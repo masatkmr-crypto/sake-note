@@ -277,7 +277,7 @@ const fresh0=(p,k)=>({...(k==="焼酎"?{kind:k}:{}),id:"s"+Date.now().toString(3
 function collect(){TX().forEach(k=>F[k]=form.elements[k].value.trim());F.met=form.elements.met.value;F._temp=form.elements.temp.value;F.words=[...document.querySelectorAll("#form [name=words]:checked")].map(e=>e.value)}
 const hit=(n,k)=>S(k).find(r=>r.name===n&&r.pref)||(b=>b&&{pref:b[1],kura:b[2],type:b[3]||""})(K[k].b.filter(b=>b[0].length>1?n.includes(b[0]):n===b[0]||n.startsWith(b[0]+" ")||n.startsWith(b[0]+"　")).sort((a,b)=>b[0].length-a[0].length)[0]);
 $("name").oninput=e=>{auto(e.target.value.trim())};
-/* さけのわデータ：GitHub側で週に一度まとめた sakenowa.json を読む（tools/sakenowa.mjs）。アプリから直接は受け取れないため。7日ごとに裏で読み直し、IndexedDB の "sakenowa" に置く */
+/* さけのわデータ：GitHub側で月に一度まとめた sakenowa.json を読む（tools/sakenowa.mjs）。アプリから直接は受け取れないため。7日ごとに裏で読み直し、IndexedDB の "sakenowa" に置く */
 const AX=["華やか","芳醇","重厚","穏やか","ドライ","軽快"];let sd=null,sdBusy=null;
 const sdNote=x=>{$("sdst").textContent=x||(sd?`${sd.rows.length}銘柄のデータがあります（${jd(sd.date||day(new Date(sd.at)))}の内容）。`:"まだデータを受け取っていません。")};
 const near=n=>nk(n).toLowerCase();

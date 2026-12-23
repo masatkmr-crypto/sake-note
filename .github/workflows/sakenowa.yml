@@ -1,7 +1,7 @@
 name: 味わいのデータを受け取る
 on:
   schedule:
-    - cron: '23 19 * * 1' # 毎週 火曜の朝4時23分（日本時間）
+    - cron: '23 19 1 * *' # 毎月2日の朝4時23分（日本時間）
   workflow_dispatch:
   push:
     paths: ['tools/sakenowa.mjs', '.github/workflows/sakenowa.yml']
