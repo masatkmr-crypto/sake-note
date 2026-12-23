@@ -276,13 +276,13 @@ const fresh0=(p,k)=>({...(k==="焼酎"?{kind:k}:{}),id:"s"+Date.now().toString(3
 function collect(){TX().forEach(k=>F[k]=form.elements[k].value.trim());F.met=form.elements.met.value;F._temp=form.elements.temp.value;F.words=[...document.querySelectorAll("#form [name=words]:checked")].map(e=>e.value)}
 const hit=(n,k)=>S(k).find(r=>r.name===n&&r.pref)||(b=>b&&{pref:b[1],kura:b[2],type:b[3]||""})(K[k].b.filter(b=>b[0].length>1?n.includes(b[0]):n===b[0]||n.startsWith(b[0]+" ")||n.startsWith(b[0]+"　")).sort((a,b)=>b[0].length-a[0].length)[0]);
 $("name").oninput=e=>{auto(e.target.value.trim())};
-/* さけのわデータ：一覧を受け取るだけで、自分の記録は送らない。30日ごとに取り直し、IndexedDB の "sakenowa" に置く */
+/* さけのわデータ：一覧を受け取るだけで、自分の記録は送らない。7日ごとに裏で取り直し、IndexedDB の "sakenowa" に置く */
 const SD="https://muro.sakenowa.com/sakenowa-data/api/",AX=["華やか","芳醇","重厚","穏やか","ドライ","軽快"];let sd=null,sdBusy=null;
 const sdNote=x=>{$("sdst").textContent=x||(sd?`${sd.rows.length}銘柄のデータがあります（${jd(day(new Date(sd.at)))}に受け取り）。`:"まだデータを受け取っていません。")};
 const near=n=>nk(n).toLowerCase();
 function sdLoad(force){return sdBusy??=(async()=>{
  try{sd??=await idb("readonly",s=>s.get("sakenowa"))||null}catch{}sdNote();
- if(!force&&sd&&Date.now()-sd.at<30*864e5)return;
+ if(!force&&sd&&Date.now()-sd.at<7*864e5)return;
  sdNote("受け取っています…");
  try{const [b,w,a,c,g,h]=await Promise.all(["brands","breweries","areas","flavor-charts","flavor-tags","brand-flavor-tags"].map(async p=>{const x=await fetch(SD+p);if(!x.ok)throw 0;return x.json()}));
   const W=new Map(w.breweries.map(x=>[x.id,x])),A=new Map(a.areas.map(x=>[x.id,PS.find(p=>x.name.startsWith(p))||""])),C=new Map(c.flavorCharts.map(x=>[x.brandId,[1,2,3,4,5,6].map(i=>Math.round(x["f"+i]*1e3)/1e3)])),G=new Map(g.tags.map(x=>[x.id,x.tag])),H=new Map(h.flavorTags.map(x=>[x.brandId,x.tagIds]));
