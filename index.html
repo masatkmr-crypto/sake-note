@@ -13,7 +13,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;padding-bottom:96px;line-break:strict}
 h1,h2,h3{font-family:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400;line-height:1.2;margin:0}
 h1{font-size:clamp(30px,5vw,44px)}h2{font-size:26px}h3{font-size:21px;overflow-wrap:anywhere}p{margin:0}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}button,a,label,summary,input,select,.card{touch-action:manipulation}button:active,label:active span,summary:active{opacity:.55}
 :focus-visible{outline:3px solid var(--shu);outline-offset:2px}[hidden]{display:none!important}
 .in{max-width:1080px;margin:auto;padding-inline:max(5vw,16px)}.sec{padding-block:28px}
 .main{background:var(--shu);color:#fff;border:0;border-radius:99px;padding:8px 24px;font-weight:700}
@@ -52,6 +52,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:0 32px}
 .card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
 .card img,.card>svg{width:76px;height:96px;object-fit:cover;border-radius:6px}.card>svg{height:76px}
+/* cursor:pointer は iPhone で「押せる場所」と認識させるためにも要る */
+.card{cursor:pointer;margin-inline:-10px;padding-inline:10px;border-radius:0;-webkit-tap-highlight-color:transparent}.card:active:not(:has(button.ghost:active,.nomi:active)){background:var(--soft)}
 .card .t{background:none;border:0;padding:0;text-align:start;width:100%}
 .tags{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--aitx);font-weight:700;font-size:14px}.stars{color:light-dark(#c8321a,#ff8a70);letter-spacing:2px}
 .memo{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
@@ -93,6 +95,7 @@ form{padding:20px max(16px,4%) 0;display:grid;gap:18px}form .hd,form .ft{display
 form .ft{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
 form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fieldset{border:0;padding:0;margin:0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #flv{background:var(--soft);border-radius:10px;padding:14px}#flv svg{display:block;width:100%;max-width:320px;margin:auto}#flv .tags{justify-content:center;margin-bottom:6px}#flv a,#sdn a{color:inherit}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;text-align:start}input::-webkit-date-and-time-value{text-align:start}
 #ph{display:flex;gap:14px;align-items:flex-start}#ph>div{display:grid;justify-items:center}.slot{width:112px;height:140px;padding:0;border:1px dashed var(--sub);border-radius:8px;background:var(--soft);overflow:hidden;display:grid;place-items:center}.slot img{width:112px;height:140px;object-fit:cover}.off{background:none;border:0;text-decoration:underline;color:var(--sub);font-size:14px}form details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}form details summary::before{content:"？ "}
 #big{height:auto;max-height:100dvh;width:min(900px,100%);background:#000;color:#fff}#big img{display:block;width:100%;max-height:calc(100dvh - 76px);object-fit:contain}#big div{display:flex;justify-content:space-between;padding:14px 16px}
 #st{display:flex}#st button{background:none;border:0;font-size:32px;line-height:1;width:48px;padding:0;color:var(--line)}#st .on{color:light-dark(#c8321a,#ff8a70)}
@@ -111,8 +114,8 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 <details><summary class="sub">iPhoneでの入れ方</summary><p class="sub">写真から：裏ラベルの写真を押して大きくし、文字を長押しして「すべてを選択」「コピー」。ここに貼り付けます。<br>カメラから：この欄を長押しして「自動入力」の中の「テキストをスキャン」を選び、瓶の裏に向けます。</p></details></div>
 <fieldset><legend>出会い方</legend><div class="chips" id="c-met"></div></fieldset>
 <div><label class="l" for="shop">お店</label><input id="shop" name="shop" list="dl-shop" maxlength="80"><datalist id="dl-shop"></datalist></div>
-<div class="two"><div><label class="l" for="btl">瓶詰め・製造年月</label><input id="btl" name="btl" maxlength="20" inputmode="decimal" placeholder="例：2026.11"></div><div><label class="l" for="opened">開封日</label><input id="opened" name="opened" type="date"></div></div>
-<p class="sub" id="btn" style="margin-top:-10px" aria-live="polite"></p>
+<div class="two"><div><label class="l" for="btm">瓶詰め・製造年月</label><input id="btm" type="month" min="1980-01" placeholder="2026-11"><input id="btl" name="btl" type="hidden"></div><div><label class="l" for="opened">開封日</label><input id="opened" name="opened" type="date"></div></div>
+<div id="bx" style="margin-top:-10px" hidden><p class="sub" id="btn" aria-live="polite"></p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="btd" class="sub">日までわかるとき</label><select id="btd" style="width:auto"></select><button type="button" class="off" id="btc">消す</button></div></div>
 <div id="tfs"><fieldset><legend>飲んだ温度・飲み方</legend><div class="chips" id="c-temp"></div></fieldset><fieldset style="margin-top:18px"><legend>飲んだ器</legend><div class="chips" id="c-ves"></div></fieldset></div>
 <fieldset><legend>感想の言葉</legend><div class="chips" id="c-words"></div></fieldset>
 <fieldset><legend>好み</legend><div id="st"></div></fieldset>
@@ -221,8 +224,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.9.0';
+const APP_VERSION='1.9.1';
 const APP_RELEASES=[
+ {v:'1.9.1',date:'2026-12-24',text:'ノートのお酒を押しやすくしました。製造年月は、年と月を選ぶだけで入ります'},
  {v:'1.9.0',date:'2026-12-24',text:'1本のお酒に、飲み方を何回でも残せるように。器、温度、開封からの日数、その時の味を見比べられます'},
  {v:'1.8.0',date:'2026-12-23',text:'「味で探す」を人気順でも並べられるようになりました'},
  {v:'1.7.0',date:'2026-12-23',text:'気になるお酒を取っておく「飲みたい」リストができました'},
@@ -261,7 +265,7 @@ async function put(r){
  try{await keep(l=>l.filter(x=>x.id!==id).concat(r))}catch{toast("保存できませんでした");return false}return true}
 async function rm(r){try{if(col)await col.doc(r.id).delete();else{await keep(l=>l.filter(x=>x.id!==r.id))}toast(`「${r.name}」を消しました`,"元に戻す",()=>put(r));return true}catch{toast("消せませんでした");return false}}
 
-const card=(r,shelf)=>`<article class="card">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.photo||"")?`<img src="${r.photo}" alt="">`:kd(r)==="焼酎"?CUP2:CUP}<div><button class="t" data-open="${E(r.id)}"><h3>${E(r.name)}</h3><span class="sub">${[kd(r)==="焼酎"&&!r.type?"焼酎":"",r.pref,r.kura,r.type].filter(Boolean).map(E).join("・")}</span></button>
+const card=(r,shelf)=>`<article class="card" data-open="${E(r.id)}">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.photo||"")?`<img src="${r.photo}" alt="">`:kd(r)==="焼酎"?CUP2:CUP}<div><button class="t" data-open="${E(r.id)}"><h3>${E(r.name)}</h3><span class="sub">${[kd(r)==="焼酎"&&!r.type?"焼酎":"",r.pref,r.kura,r.type].filter(Boolean).map(E).join("・")}</span></button>
 ${r.star?`<div class="stars" aria-label="好み ${+r.star}">${"★".repeat(+r.star)}</div>`:""}${r.words?.length?`<div class="tags">${r.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${r.memo&&!shelf?`<p class="memo">${E(r.memo)}</p>`:""}
 <p class="sub">${[jd(r.date),r.shop,(r.drinks||[]).length?`${r.drinks.length}回飲んだ（${[...new Set(r.drinks.map(d=>d.t).filter(Boolean))].join("、")}）`.replace("（）",""):"",shelf&&r.opened?ago(r.opened,day()):""].filter(Boolean).map(E).join("・")}</p>
 ${shelf?`<details class="nomi"><summary>今日も飲んだ</summary><div class="chips">${K[kd(r)].temp.map(t=>`<button data-drink="${E(r.id)}" data-t="${t}">${t}</button>`).join("")}</div></details><button class="ghost" data-empty="${E(r.id)}">飲みきった</button>`:r.done&&(r.met==="買った"||r.met==="もらった")?`<button class="ghost" style="font-size:14px;margin-top:6px" data-back="${E(r.id)}">飲みきり → 棚に戻す</button>`:""}</div></article>`;
@@ -360,8 +364,11 @@ function normB(s){s=String(s||"").normalize("NFKC").trim();if(!s)return"";let a=
 const isB=s=>/^\d{4}-\d\d(-\d\d)?$/.test(s||""),dn=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d||1)/864e5},isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||"");
 const ago=(o,d)=>{if(!isD(o)||!isD(d))return"";const n=dn(d)-dn(o);return n<0?"":n?`開封から${n}日`:"開封した日"};
 function agoB(b,d){if(!isB(b)||!isD(d))return"";const n=dn(d)-dn(b);if(n<0&&b.length>7)return"";if(b.length>7&&n<60)return`瓶詰めから${n}日`;const [y,m]=b.split("-").map(Number),[Y,M]=d.split("-").map(Number),k=(Y-y)*12+M-m;return k<0?"":k?`瓶詰めから約${k<12?`${k}か月`:`${Math.floor(k/12)}年${k%12?`${k%12}か月`:""}`}`:"瓶詰めと同じ月"}
-const noteB=()=>{const v=$("btl").value.trim(),b=normB(v);$("btn").textContent=!v?"":isB(b)?`瓶詰め：${b.split("-").map((x,i)=>+x+"年月日"[i]).join("")}`:"年と月がわかる形（例：2026.11）で書くと、瓶詰めからの月数が出ます。"};
-$("btl").oninput=noteB;$("opened").onchange=()=>drk();
+/* 中身は hidden の btl が持つ。年月は btm、日は btd で選び、書き替えるたびにそろえる */
+$("btd").innerHTML='<option value="">日なし</option>'+Array.from({length:31},(_,i)=>`<option value="${String(i+1).padStart(2,0)}">${i+1}日</option>`).join("");
+const noteB=()=>{const v=$("btl").value.trim(),b=normB(v),ok=isB(b);$("btm").value=ok?b.slice(0,7):"";$("btd").value=ok?b.slice(8):"";$("bx").hidden=!v;$("btn").textContent=!v?"":ok?[`瓶詰め：${b.split("-").map((x,i)=>+x+"年月日"[i]).join("")}`,agoB(b,day()).replace("から","から今日で")].filter(Boolean).join("・"):`今の内容「${v}」は年月として読めません。上で選び直せます。`};
+const setB=()=>{const m=normB($("btm").value).slice(0,7),d=$("btd").value;if($("btm").value&&!isB(m))return;$("btl").value=m?m+(d&&+d<=new Date(+m.slice(0,4),+m.slice(5),0).getDate()?"-"+d:""):"";noteB();drk()};
+$("btm").onchange=$("btd").onchange=setB;$("btc").onclick=()=>{$("btl").value="";noteB();drk()};$("opened").onchange=()=>drk();
 const okF=f=>Array.isArray(f)&&f.length===6&&f.every(x=>typeof x==="number"&&x>=0&&x<=1),DC=["light-dark(#c8321a,#ff8a70)","light-dark(#2340a0,#9db2ff)","light-dark(#0b7a69,#4fd0bb)","light-dark(#9a6500,#f2c14e)","light-dark(#8436a8,#d79bf0)"];
 let shown=null,D=null;
 const allTaste=r=>{if(kd(r)!=="日本酒")return null;ranks();return sdFind(r.name||"",r.pref,r.kura)?.q||null};
@@ -488,7 +495,9 @@ form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name)return;$("save")
 $("close").onclick=()=>$("dlg").close();$("dlg").onclose=()=>{F=null};
 $("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(r&&await rm(r))$("dlg").close()};
 $("add").onclick=()=>open(fresh0("",tab==="map"?mk:""),true);
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-v],[data-open],[data-drink],[data-empty],[data-back],[data-addpref],[data-p],[data-mk]");if(!b)return;const d=b.dataset;
+document.addEventListener("touchstart",()=>{},{passive:true});
+document.addEventListener("click",async e=>{if(e.target.closest("summary,.nomi .chips:not(button)")&&!e.target.closest("[data-drink]"))return;
+ const b=e.target.closest("[data-v],[data-open],[data-drink],[data-empty],[data-back],[data-addpref],[data-p],[data-mk]");if(!b)return;const d=b.dataset;
  if(d.v)show(d.v);else if(d.mk){mk=d.mk;seen=null;draw()}else if(d.p){sel=sel===d.p?"":d.p;draw()}else if(d.addpref)open(fresh0(d.addpref,mk),true);
  else{const r=structuredClone(R.find(x=>x.id===(d.open||d.drink||d.empty||d.back)));if(!r)return;if(d.open)open(r,false);
   else if(d.drink){b.disabled=true;const n0=(r.drinks??=[]).length;if(!r.opened&&!n0)r.opened=day();r.drinks.push({d:day(),t:d.t});if(await put(r))toast(`${r.name}を${d.t}で。記録しました`,"器や味も書く",()=>openDrink(r.id,n0))}
