@@ -101,6 +101,7 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 <fieldset id="kfs"><legend>お酒</legend><div class="chips" id="c-kind"></div></fieldset>
 <div><label class="l" for="name">銘柄（これだけでも保存できます）</label><input id="name" name="name" list="dl-name" required maxlength="80" placeholder="例：真澄"><datalist id="dl-name"></datalist></div>
 <div class="two"><div><label class="l" for="pref2">都道府県</label><select id="pref2" name="pref"></select></div><div><label class="l" for="kura">蔵元</label><input id="kura" name="kura" list="dl-kura" maxlength="80"><datalist id="dl-kura"></datalist></div></div>
+<section id="drk" hidden aria-labelledby="drkh"></section>
 <div id="flv" hidden></div>
 <fieldset><legend>ラベルの写真</legend><div id="ph">
 <div><button type="button" class="slot" id="pick"><img id="pimg" alt="表ラベルの写真" hidden><span>表ラベル</span></button><button type="button" class="off" id="unpick" hidden>外す</button></div>
@@ -110,7 +111,9 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 <details><summary class="sub">iPhoneでの入れ方</summary><p class="sub">写真から：裏ラベルの写真を押して大きくし、文字を長押しして「すべてを選択」「コピー」。ここに貼り付けます。<br>カメラから：この欄を長押しして「自動入力」の中の「テキストをスキャン」を選び、瓶の裏に向けます。</p></details></div>
 <fieldset><legend>出会い方</legend><div class="chips" id="c-met"></div></fieldset>
 <div><label class="l" for="shop">お店</label><input id="shop" name="shop" list="dl-shop" maxlength="80"><datalist id="dl-shop"></datalist></div>
-<fieldset id="tfs"><legend>飲み方</legend><div class="chips" id="c-temp"></div></fieldset>
+<div class="two"><div><label class="l" for="btl">瓶詰め・製造年月</label><input id="btl" name="btl" maxlength="20" inputmode="decimal" placeholder="例：2026.11"></div><div><label class="l" for="opened">開封日</label><input id="opened" name="opened" type="date"></div></div>
+<p class="sub" id="btn" style="margin-top:-10px" aria-live="polite"></p>
+<div id="tfs"><fieldset><legend>飲んだ温度・飲み方</legend><div class="chips" id="c-temp"></div></fieldset><fieldset style="margin-top:18px"><legend>飲んだ器</legend><div class="chips" id="c-ves"></div></fieldset></div>
 <fieldset><legend>感想の言葉</legend><div class="chips" id="c-words"></div></fieldset>
 <fieldset><legend>好み</legend><div id="st"></div></fieldset>
 <div><label class="l" for="memo">ひとこと</label><textarea id="memo" name="memo" rows="3" maxlength="2000" placeholder="合わせた料理、一緒に飲んだ人など"></textarea></div>
@@ -132,6 +135,22 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 <div id="fso" role="group" aria-label="並び順"><button data-so="pop">人気順</button><button data-so="near">近い順</button></div>
 <p class="sub" id="fm" aria-live="polite" style="margin-top:10px"></p><ul id="fl"></ul><div style="text-align:center"><button class="ghost" id="fo" hidden>もっと見る</button></div>
 <p class="sub" style="margin-top:16px">全国の銘柄の中で、その味がどれくらい強いかで描いています。記録の中のチャートとは形が少し違います。<br><a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています</p></div></dialog>
+<dialog id="dd" aria-labelledby="ddh"><style>
+#drk{border:1px solid var(--line);border-radius:12px;padding:14px}#drk h3{margin-bottom:4px}#drk>svg{display:block;width:100%;max-width:320px;margin:auto}
+#drl{list-style:none;margin:6px 0 10px;padding:0}#drl li{display:grid;grid-template-columns:44px minmax(0,1fr);border-top:1px solid var(--line);padding:8px 0;align-items:start}#drl .sw{background:none;border:0;padding:0;width:44px;height:44px;display:grid;place-items:center}#drl .sw i{width:22px;height:22px;border-radius:6px;border:3px solid var(--c);display:block}#drl .sw[aria-pressed=true] i{background:var(--c)}
+#drl .go{background:none;border:0;padding:8px 0;text-align:start;width:100%;line-height:1.5}#drl b{display:block}
+#df .ft .main{margin-inline-start:auto}
+#dx{display:block;width:100%;max-width:340px;margin:0 auto;touch-action:none;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#dx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}#dst{display:flex}#dst button{background:none;border:0;font-size:32px;line-height:1;width:48px;padding:0;color:var(--line)}#dst .on{color:light-dark(#c8321a,#ff8a70)}
+</style><form id="df" autocomplete="off"><div class="hd"><h2 id="ddh">飲んだ記録</h2><button type="button" class="ghost" id="dc">閉じる</button></div>
+<h3 id="dn"></h3>
+<div class="two"><div><label class="l" for="dday">飲んだ日</label><input id="dday" type="date" required></div><div><label class="l" for="dop">開封日</label><input id="dop" type="date"></div></div>
+<p class="sub" id="dago" aria-live="polite" style="margin-top:-8px"></p>
+<fieldset><legend>器</legend><div class="chips" id="c-dv"></div></fieldset>
+<fieldset><legend>温度・飲み方</legend><div class="chips" id="c-dt"></div></fieldset>
+<fieldset><legend>その時の味</legend><p class="sub">感じた強さを、指でなぞって描いてください。描かなくても保存できます。</p><svg id="dx" viewBox="-128 -100 256 200" role="group" aria-label="その時の味"></svg><div class="chips" style="justify-content:center"><button type="button" id="dall">みんなの味から始める</button><button type="button" id="dpre">前回の味から始める</button><button type="button" id="dclr">消す</button></div><p class="sub" id="dcr" hidden>青い点線は、みんなの感想での味です。<a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています</p></fieldset>
+<fieldset><legend>この飲み方の好み</legend><div id="dst"></div></fieldset>
+<div><label class="l" for="dm">ひとこと</label><textarea id="dm" rows="2" maxlength="500" placeholder="前より丸くなった、など"></textarea></div>
+<div class="ft"><button type="button" class="ghost" id="ddel">消す</button><button class="main" id="dsave">保存する</button></div></form></dialog>
 <dialog id="big" aria-label="ラベルの写真"><img id="bimg" alt="ラベルの写真"><div><button class="ghost" id="bre">撮り直す</button><button class="ghost" id="bcl">閉じる</button></div></dialog>
 <script>
 {
@@ -194,16 +213,17 @@ const TEMP=["冷酒","常温","ぬる燗","熱燗","ロック"],MET=["買った"
 const WORDS=["華やか","すっきり","ふくよか","りんご","メロン","バナナ","柑橘","花のよう","お米のうまみ","甘口","辛口","酸味","しゅわっと","とろり","キレがいい","やわらか","熟成感","ごはんに合う"];
 const TYPE=["純米大吟醸","純米吟醸","特別純米","純米","大吟醸","吟醸","特別本醸造","本醸造","普通酒","にごり","スパークリング"];
 /* お酒の種類ごとの中身。記録に kind が無ければ日本酒 */
-const K={日本酒:{b:B,p:P,ex:"真澄",temp:TEMP,words:WORDS,type:TYPE,deep:[["date","出会った日","date"],["price","値段（円）","number"],["rice","酒米","text"],["polish","精米歩合（％）","number"],["yeast","酵母","text"],["smv","日本酒度","text"],["acid","酸度","text"],["abv","アルコール度数","text"],["hiire","火入れ・生酒","text"]]},
- 焼酎:{b:B2,p:SP,ex:"黒霧島",temp:["ロック","水割り","お湯割り","ソーダ割り","ストレート","前割り"],words:["香りがいい","すっきり","どっしり","お芋の甘み","麦の香ばしさ","お米のやさしさ","黒糖の香り","フルーティー","花のよう","甘い香り","キレがいい","まろやか","とろり","力強い","くせになる","熟成感","ごはんに合う"],type:Object.values(T2),deep:[["date","出会った日","date"],["price","値段（円）","number"],["koji","麹（白・黒・黄）","text"],["abv","アルコール度数","text"],["still","蒸留（常圧・減圧）","text"],["age","熟成・貯蔵","text"]]}};
+const K={日本酒:{b:B,p:P,ex:"真澄",temp:TEMP,ves:["お猪口","ぐい呑み","平盃","ワイングラス","グラス","枡"],words:WORDS,type:TYPE,deep:[["date","出会った日","date"],["price","値段（円）","number"],["rice","酒米","text"],["polish","精米歩合（％）","number"],["yeast","酵母","text"],["smv","日本酒度","text"],["acid","酸度","text"],["abv","アルコール度数","text"],["hiire","火入れ・生酒","text"]]},
+ 焼酎:{b:B2,p:SP,ex:"黒霧島",ves:["グラス","ロックグラス","湯呑み","お猪口","ワイングラス"],temp:["ロック","水割り","お湯割り","ソーダ割り","ストレート","前割り"],words:["香りがいい","すっきり","どっしり","お芋の甘み","麦の香ばしさ","お米のやさしさ","黒糖の香り","フルーティー","花のよう","甘い香り","キレがいい","まろやか","とろり","力強い","くせになる","熟成感","ごはんに合う"],type:Object.values(T2),deep:[["date","出会った日","date"],["price","値段（円）","number"],["koji","麹（白・黒・黄）","text"],["abv","アルコール度数","text"],["still","蒸留（常圧・減圧）","text"],["age","熟成・貯蔵","text"]]}};
 const kd=r=>r?.kind==="焼酎"?"焼酎":"日本酒";
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
 const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0);
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.9.0';
 const APP_RELEASES=[
+ {v:'1.9.0',date:'2026-12-24',text:'1本のお酒に、飲み方を何回でも残せるように。器、温度、開封からの日数、その時の味を見比べられます'},
  {v:'1.8.0',date:'2026-12-23',text:'「味で探す」を人気順でも並べられるようになりました'},
  {v:'1.7.0',date:'2026-12-23',text:'気になるお酒を取っておく「飲みたい」リストができました'},
  {v:'1.6.0',date:'2026-12-23',text:'「味で探す」ができました。飲みたい味を指で描くと、近いお酒が出ます'},
@@ -231,7 +251,9 @@ const atHome=r=>(r.met==="買った"||r.met==="もらった")&&!r.done;
 const last=r=>(r.drinks||[]).map(d=>d.d).sort().pop()||r.date||"";
 const byNew=(a,b)=>(b.at||0)-(a.at||0);
 
-function toast(t,b,fn,keepOn){const x=$("toast");x.textContent=t;if(b){const e=document.createElement("button");e.textContent=b;e.onclick=()=>{x.hidden=true;fn()};x.append(e)}x.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>x.hidden=true,keepOn?864e5:b?8000:3500)}
+/* 開いている画面のいちばん上に出す。画面が閉じたら外へ移す */
+const toastUp=()=>([...document.querySelectorAll("dialog[open]")].pop()||document.body).append($("toast"));document.addEventListener("close",toastUp,true);
+function toast(t,b,fn,keepOn){toastUp();const x=$("toast");x.textContent=t;if(b){const e=document.createElement("button");e.textContent=b;e.onclick=()=>{x.hidden=true;fn()};x.append(e)}x.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>x.hidden=true,keepOn?864e5:b?8000:3500)}
 async function put(r){
  if(!ready){toast("まだ記録を読み込んでいます。少し待ってからもう一度どうぞ");return false}
  const {id,...d}=r;
@@ -241,7 +263,7 @@ async function rm(r){try{if(col)await col.doc(r.id).delete();else{await keep(l=>
 
 const card=(r,shelf)=>`<article class="card">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.photo||"")?`<img src="${r.photo}" alt="">`:kd(r)==="焼酎"?CUP2:CUP}<div><button class="t" data-open="${E(r.id)}"><h3>${E(r.name)}</h3><span class="sub">${[kd(r)==="焼酎"&&!r.type?"焼酎":"",r.pref,r.kura,r.type].filter(Boolean).map(E).join("・")}</span></button>
 ${r.star?`<div class="stars" aria-label="好み ${+r.star}">${"★".repeat(+r.star)}</div>`:""}${r.words?.length?`<div class="tags">${r.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${r.memo&&!shelf?`<p class="memo">${E(r.memo)}</p>`:""}
-<p class="sub">${[jd(r.date),r.shop,(r.drinks||[]).length?`${r.drinks.length}回飲んだ（${[...new Set(r.drinks.map(d=>d.t).filter(Boolean))].join("、")}）`.replace("（）",""):""].filter(Boolean).map(E).join("・")}</p>
+<p class="sub">${[jd(r.date),r.shop,(r.drinks||[]).length?`${r.drinks.length}回飲んだ（${[...new Set(r.drinks.map(d=>d.t).filter(Boolean))].join("、")}）`.replace("（）",""):"",shelf&&r.opened?ago(r.opened,day()):""].filter(Boolean).map(E).join("・")}</p>
 ${shelf?`<details class="nomi"><summary>今日も飲んだ</summary><div class="chips">${K[kd(r)].temp.map(t=>`<button data-drink="${E(r.id)}" data-t="${t}">${t}</button>`).join("")}</div></details><button class="ghost" data-empty="${E(r.id)}">飲みきった</button>`:r.done&&(r.met==="買った"||r.met==="もらった")?`<button class="ghost" style="font-size:14px;margin-top:6px" data-back="${E(r.id)}">飲みきり → 棚に戻す</button>`:""}</div></article>`;
 
 const nk=s=>String(s||"").normalize("NFKC").replace(/(株式|有限|合資|合名|合同)会社|[(（][株有][)）]|\s/g,"");
@@ -250,7 +272,7 @@ const kura=(p,k)=>{const m=new Map;S(k).filter(r=>r.pref===p).sort(byNew).forEac
 const num=(p,k="日本酒")=>[...kura(p,k).keys()].filter(Boolean).length,lv=(p,k)=>got(k).has(p)?Math.max(1,STEP.filter(s=>num(p,k)>=s).length):0,all=(k="日本酒")=>PS.reduce((a,p)=>a+num(p,k),0);
 $("leg").innerHTML=STEP.map((s,i)=>`<div><i class="l${i+1}"></i>${NAME[i]}<br>${s}蔵${i?"〜":""}</div>`).join("");
 const got=(k="日本酒")=>new Set(S(k).map(r=>r.pref).filter(p=>P[p]));
-const AW=[["はじめの一杯","まず一本、記録する",()=>S("日本酒").length>0],["五県めぐり","5つの県のお酒",()=>got().size>4],["三大酒どころ","兵庫、京都、広島",()=>["兵庫","京都","広島"].every(p=>got().has(p))],["東北ひとめぐり","東北6県をそろえる",()=>PS.slice(1,7).every(p=>got().has(p))],["四国ひとめぐり","四国4県をそろえる",()=>["徳島","香川","愛媛","高知"].every(p=>got().has(p))],["清酒のふるさとへ","発祥の地といわれる県",()=>got().has("奈良")],["燗上手","お燗で3回",()=>S("日本酒").flatMap(r=>r.drinks||[]).filter(d=>/燗/.test(d.t)).length>2],["純米びいき","純米のお酒を5本",()=>R.filter(r=>/純米/.test(r.type||"")).length>4],["ほろ酔い県","ひとつの県で3蔵",()=>PS.some(p=>num(p)>2)],["まっかな県","ひとつの県で10蔵",()=>PS.some(p=>num(p)>9)],["蔵めぐり","あわせて10蔵",()=>all()>9],["五十蔵","あわせて50蔵",()=>all()>49],["百蔵","あわせて100蔵",()=>all()>99],["四季の酒","春夏秋冬それぞれで記録",()=>new Set(S("日本酒").filter(r=>r.date).map(r=>Math.floor(+r.date.slice(5,7)%12/3))).size>3],["幻の一本","焼酎や泡盛の県の日本酒",()=>["宮崎","鹿児島","沖縄"].some(p=>got().has(p))],["二十県の旅","20の県のお酒",()=>got().size>19],["全国制覇","47都道府県すべて",()=>got().size>46]];
+const AW=[["はじめの一杯","まず一本、記録する",()=>S("日本酒").length>0],["五県めぐり","5つの県のお酒",()=>got().size>4],["三大酒どころ","兵庫、京都、広島",()=>["兵庫","京都","広島"].every(p=>got().has(p))],["東北ひとめぐり","東北6県をそろえる",()=>PS.slice(1,7).every(p=>got().has(p))],["四国ひとめぐり","四国4県をそろえる",()=>["徳島","香川","愛媛","高知"].every(p=>got().has(p))],["清酒のふるさとへ","発祥の地といわれる県",()=>got().has("奈良")],["燗上手","お燗で3回",()=>S("日本酒").flatMap(r=>r.drinks||[]).filter(d=>/燗/.test(d.t)).length>2],["純米びいき","純米のお酒を5本",()=>R.filter(r=>/純米/.test(r.type||"")).length>4],["ほろ酔い県","ひとつの県で3蔵",()=>PS.some(p=>num(p)>2)],["まっかな県","ひとつの県で10蔵",()=>PS.some(p=>num(p)>9)],["蔵めぐり","あわせて10蔵",()=>all()>9],["五十蔵","あわせて50蔵",()=>all()>49],["百蔵","あわせて100蔵",()=>all()>99],["器くらべ","3種類の器で飲む",()=>new Set(S("日本酒").flatMap(r=>(r.drinks||[]).map(d=>d.v).filter(Boolean))).size>2],["味の移ろい","1本を開封から7日おいて飲む",()=>S("日本酒").some(r=>isD(r.opened)&&(r.drinks||[]).some(d=>isD(d.d)&&dn(d.d)-dn(r.opened)>6))],["四季の酒","春夏秋冬それぞれで記録",()=>new Set(S("日本酒").filter(r=>r.date).map(r=>Math.floor(+r.date.slice(5,7)%12/3))).size>3],["幻の一本","焼酎や泡盛の県の日本酒",()=>["宮崎","鹿児島","沖縄"].some(p=>got().has(p))],["二十県の旅","20の県のお酒",()=>got().size>19],["全国制覇","47都道府県すべて",()=>got().size>46]];
 const AW2=[["焼酎はじめ","まず一本、焼酎を記録する",()=>S("焼酎").length>0],["焼酎どころ","鹿児島、宮崎、熊本、大分",()=>["鹿児島","宮崎","熊本","大分"].every(p=>got("焼酎").has(p))],["芋・麦・米","3つの原料をそろえる",()=>["芋焼酎","麦焼酎","米焼酎"].every(x=>S("焼酎").some(r=>r.type===x))],["泡盛との出会い","泡盛を一本",()=>S("焼酎").some(r=>r.type==="泡盛")],["お湯割り上手","お湯割りで3回",()=>S("焼酎").flatMap(r=>r.drinks||[]).filter(d=>d.t==="お湯割り").length>2],["焼酎十蔵","あわせて10蔵",()=>all("焼酎")>9]];
 
 function drawPref(){let h=`<p>${S(mk).length?"県を押すと、出会った蔵が見られます。":ready?"最初の一本を記録すると、その県が白く染まります。":"記録を読み込んでいます。"}</p>`;
@@ -276,7 +298,7 @@ function draw(){
 }
 const opts=v=>[...v].map(x=>`<option value="${E(x)}">`).join("");
 function drawList(){const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),s=$("sort").value;
- const A=V(),l=A.filter(r=>{const {photo,...o}=r;const t=[...Object.values(o).filter(v=>typeof v==="string"),...(r.words||[]),...(r.drinks||[]).map(d=>d.t)].join(" ").toLowerCase();return q.every(w=>t.includes(w))}).sort(byNew);
+ const A=V(),l=A.filter(r=>{const {photo,...o}=r;const t=[...Object.values(o).filter(v=>typeof v==="string"),...(r.words||[]),...(r.drinks||[]).flatMap(d=>[d.t,d.v,d.m])].join(" ").toLowerCase();return q.every(w=>t.includes(w))}).sort(byNew);
  if(s==="star")l.sort((a,b)=>(b.star||0)-(a.star||0));if(s==="pref")l.sort((a,b)=>(PS.indexOf(a.pref)+48)%48-(PS.indexOf(b.pref)+48)%48);
  $("list").innerHTML=l.length?l.map(r=>card(r)).join(""):`<p class="sub">${A.length?"見つかりませんでした。":"まだ記録がありません。下の＋からどうぞ。"}</p>`}
 function show(t){tab=t;for(const v of["map","list","award","set"])$("v-"+v).hidden=v!==t;document.querySelectorAll("nav [data-v]").forEach(b=>b.dataset.v===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0)}
@@ -284,20 +306,20 @@ function show(t){tab=t;for(const v of["map","list","award","set"])$("v-"+v).hidd
 const chip=(box,name,type,arr)=>$(box).innerHTML=arr.map((w,i)=>`<label><input type="${type}" name="${name}" id="${name}${i}" value="${w}"><span>${w}</span></label>`).join("");
 chip("c-kind","kind","radio",Object.keys(K));chip("c-met","met","radio",MET);
 $("pref2").innerHTML='<option value="">わからない</option>'+PS.map(p=>`<option>${p}</option>`).join("");
-function kindForm(k){const c=K[k];chip("c-temp","temp","radio",c.temp);chip("c-words","words","checkbox",c.words);
+function kindForm(k){const c=K[k];chip("c-temp","temp","radio",c.temp);chip("c-ves","ves","radio",c.ves);chip("c-words","words","checkbox",c.words);
  $("type").innerHTML='<option value="">選ばない</option>'+c.type.map(p=>`<option>${p}</option>`).join("");
  $("deep").innerHTML=c.deep.map(([k,l,t])=>`<div><label class="l" for="${k}">${l}</label><input id="${k}" name="${k}" type="${t}" maxlength="60"${t==="number"?' min="0" inputmode="numeric"':""}></div>`).join("");
  $("name").placeholder="例："+c.ex;$("dl-name").innerHTML=opts(new Set([...S(k).map(r=>r.name),...c.b.map(b=>b[0])]))}
 $("st").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i}">★</button>`).join("");
-const form=$("form"),TX=()=>["name","pref","kura","shop","memo","label","type",...K[kd(F)].deep.map(d=>d[0])];
+const form=$("form"),TX=()=>["name","pref","kura","shop","memo","label","btl","opened","type",...K[kd(F)].deep.map(d=>d[0])];
 function paint(){const s=F.star||0;document.querySelectorAll("#st button").forEach(b=>{b.className=+b.dataset.s<=s?"on":"";b.setAttribute("aria-pressed",+b.dataset.s===s)});for(const [n,v] of [["",F.photo],["2",F._back]]){$("pimg"+n).hidden=$("unpick"+n).hidden=!v;$("pick"+n).lastElementChild.hidden=!!v;if(v)$("pimg"+n).src=v}}
-function open(r,isNew){F=structuredClone(r);F._new=isNew;fill();flavor();$("dlg").scrollTop=0;if(!sd)sdLoad();if(F.back&&F._back===undefined){const c=F;backOf(F.id).then(d=>{if(F===c&&d&&c._back===undefined){c._back=d;paint()}}).catch(()=>{})}}
+function open(r,isNew){F=structuredClone(r);F._new=isNew;fill();flavor();shown=null;drk();noteB();$("dlg").scrollTop=0;if(!sd)sdLoad();if(F.back&&F._back===undefined){const c=F;backOf(F.id).then(d=>{if(F===c&&d&&c._back===undefined){c._back=d;paint()}}).catch(()=>{})}}
 const backOf=id=>idb("readonly",s=>s.get("back:"+id));
 function fill(){const isNew=F._new,kn=kd(F);form.reset();kindForm(kn);TX().forEach(k=>form.elements[k].value=F[k]??"");$("kfs").hidden=!sho&&kn!=="焼酎";document.querySelectorAll("#form [name=kind]").forEach(e=>e.checked=e.value===kn);
- document.querySelectorAll("#form [name=met]").forEach(e=>e.checked=e.value===F.met);document.querySelectorAll("#form [name=words]").forEach(e=>e.checked=(F.words||[]).includes(e.value));document.querySelectorAll("#form [name=temp]").forEach(e=>e.checked=e.value===F._temp);
+ document.querySelectorAll("#form [name=met]").forEach(e=>e.checked=e.value===F.met);document.querySelectorAll("#form [name=words]").forEach(e=>e.checked=(F.words||[]).includes(e.value));document.querySelectorAll("#form [name=temp]").forEach(e=>e.checked=e.value===F._temp);document.querySelectorAll("#form [name=ves]").forEach(e=>e.checked=e.value===F._ves);
  $("tfs").hidden=!isNew;$("del").hidden=isNew;$("deep").hidden=!mode&&!K[kn].deep.some(d=>d[0]!=="date"&&F[d[0]]);$("got").textContent="";$("dt").textContent=isNew?"お酒を記録":"記録を直す";$("save").disabled=false;paint();if(!$("dlg").open)$("dlg").showModal()}
 const fresh0=(p,k)=>({...(k==="焼酎"?{kind:k}:{}),id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),pref:p||"",words:[],drinks:[]});
-function collect(){TX().forEach(k=>F[k]=form.elements[k].value.trim());F.met=form.elements.met.value;F._temp=form.elements.temp.value;F.words=[...document.querySelectorAll("#form [name=words]:checked")].map(e=>e.value)}
+function collect(){TX().forEach(k=>F[k]=form.elements[k].value.trim());F.met=form.elements.met.value;F._temp=form.elements.temp.value;F._ves=form.elements.ves.value;F.words=[...document.querySelectorAll("#form [name=words]:checked")].map(e=>e.value)}
 const hit=(n,k)=>S(k).find(r=>r.name===n&&r.pref)||(b=>b&&{pref:b[1],kura:b[2],type:b[3]||""})(K[k].b.filter(b=>b[0].length>1?n.includes(b[0]):n===b[0]||n.startsWith(b[0]+" ")||n.startsWith(b[0]+"　")).sort((a,b)=>b[0].length-a[0].length)[0]);
 $("name").oninput=e=>{auto(e.target.value.trim())};
 /* さけのわデータ：GitHub側で月に一度まとめた sakenowa.json を読む（tools/sakenowa.mjs）。アプリから直接は受け取れないため。7日ごとに裏で読み直し、IndexedDB の "sakenowa" に置く */
@@ -311,7 +333,7 @@ function sdLoad(force){return sdBusy??=(async()=>{
  try{const x=await fetch("sakenowa.json",{cache:"no-cache"});if(!x.ok)throw 0;const j=await x.json(),rows=j.rows.map(([n,k,p,f,t,r])=>({n,k,p,f:f||null,t,r:r||null}));
   if(rows.length<100)throw 0;sd={at:Date.now(),date:j.date,pop:j.ranking||"なし",rows};await idb("readwrite",s=>s.put(sd,"sakenowa")).catch(()=>{});sdNote()}
  catch{sdNote(sd?"新しいデータは受け取れませんでした。前に受け取ったものを使います。":"データを受け取れませんでした。通信を確かめて、もう一度お試しください。")}
-})().finally(()=>{sdBusy=null;if(F)flavor();if($("fd").open)fopen();drawW()})}
+})().finally(()=>{sdBusy=null;if(F){flavor();drk()}if($("fd").open)fopen();drawW()})}
 /* 銘柄名で探す。同じ名前が複数あれば蔵元と県で絞り、決めきれなければ出さない */
 function sdFind(n,pref,kura){n=near(n);if(!sd||!n)return null;
  let l=sd.rows.filter(x=>near(x.n)===n);
@@ -332,6 +354,44 @@ function showSeg(s){seg=s;$("wishv").hidden=s!=="wish";$("recf").hidden=$("list"
 $("seg").onclick=e=>{const b=e.target.closest("[data-seg]");if(b)showSeg(b.dataset.seg)};
 $("wf").onsubmit=e=>{e.preventDefault();const n=$("wi").value.trim();if(!n)return;const h=hit(n,"日本酒")||(z=>z&&{pref:z.p,kura:z.k})(sdFind(n)),w={id:Date.now(),n,p:h?.pref||"",k:h?.kura||""};if(wished(w)){toast("もう入っています");return}$("wi").value="";wput(l=>l.concat(w))};
 $("wl").onclick=e=>{const d=e.target.dataset,w=W.find(x=>x.id===+(d.wrec||d.wdel));if(!w)return;if(d.wrec)open({...fresh0(w.p),name:w.n,kura:w.k||"",_wish:w.id},true);else{const i=W.indexOf(w);wput(l=>l.filter(x=>x.id!==w.id)).then(()=>toast(`「${w.n}」を外しました`,"元に戻す",()=>wput(l=>[...l.slice(0,i),w,...l.slice(i)])))}};
+/* 日付：瓶詰めは「年.月」か「年.月.日」。令和も受け取り、2026-11 か 2026-11-15 にそろえる。読めなければ書いたまま残す */
+function normB(s){s=String(s||"").normalize("NFKC").trim();if(!s)return"";let a=s.match(/^(20\d\d)(\d\d)(\d\d)?$/)||s.match(/^(20\d\d|令和 *\d{1,2}|R *\d{1,2}|\d{1,2})[^\d]+(\d{1,2})(?:[^\d]+(\d{1,2}))?[^\d]*$/i);if(!a)return s;
+ let y=+a[1].replace(/\D/g,"");if(y<20||/[令R]/i.test(a[1]))y+=2018;else if(y<100)y+=2000;const m=+a[2],d=+a[3]||0;if(m<1||m>12||d>31)return s;const p=x=>String(x).padStart(2,0);return`${y}-${p(m)}${d?"-"+p(d):""}`}
+const isB=s=>/^\d{4}-\d\d(-\d\d)?$/.test(s||""),dn=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d||1)/864e5},isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||"");
+const ago=(o,d)=>{if(!isD(o)||!isD(d))return"";const n=dn(d)-dn(o);return n<0?"":n?`開封から${n}日`:"開封した日"};
+function agoB(b,d){if(!isB(b)||!isD(d))return"";const n=dn(d)-dn(b);if(n<0&&b.length>7)return"";if(b.length>7&&n<60)return`瓶詰めから${n}日`;const [y,m]=b.split("-").map(Number),[Y,M]=d.split("-").map(Number),k=(Y-y)*12+M-m;return k<0?"":k?`瓶詰めから約${k<12?`${k}か月`:`${Math.floor(k/12)}年${k%12?`${k%12}か月`:""}`}`:"瓶詰めと同じ月"}
+const noteB=()=>{const v=$("btl").value.trim(),b=normB(v);$("btn").textContent=!v?"":isB(b)?`瓶詰め：${b.split("-").map((x,i)=>+x+"年月日"[i]).join("")}`:"年と月がわかる形（例：2026.11）で書くと、瓶詰めからの月数が出ます。"};
+$("btl").oninput=noteB;$("opened").onchange=()=>drk();
+const okF=f=>Array.isArray(f)&&f.length===6&&f.every(x=>typeof x==="number"&&x>=0&&x<=1),DC=["light-dark(#c8321a,#ff8a70)","light-dark(#2340a0,#9db2ff)","light-dark(#0b7a69,#4fd0bb)","light-dark(#9a6500,#f2c14e)","light-dark(#8436a8,#d79bf0)"];
+let shown=null,D=null;
+const allTaste=r=>{if(kd(r)!=="日本酒")return null;ranks();return sdFind(r.name||"",r.pref,r.kura)?.q||null};
+/* 記録の中の一覧。味を描いた記録は、四角を押すと上のチャートに重なる */
+function drk(){const b=$("drk");b.hidden=!F||F._new;if(b.hidden)return;const r={...F,name:$("name").value,pref:$("pref2").value,kura:$("kura").value,opened:$("opened").value,btl:normB($("btl").value)};
+ const l=(F.drinks||[]).map((x,i)=>({x,i})).sort((a,b)=>String(b.x.d).localeCompare(String(a.x.d))||b.i-a.i),w=l.filter(z=>okF(z.x.f)),col=new Map([...w].reverse().map((z,n)=>[z.i,DC[n%DC.length]])),all=allTaste(r);
+ shown??=new Set(w.slice(0,3).map(z=>z.i));
+ b.innerHTML=`<h3 id="drkh">飲んだ記録${l.length?`（${l.length}回）`:""}</h3>${w.length?`<svg viewBox="-128 -100 256 200" style="font-size:12px" role="img" aria-label="飲んだときの味を重ねたチャート"><g fill="none" stroke="var(--sub)" stroke-opacity=".45" stroke-width=".7">${[.25,.5,.75,1].map(k=>`<polygon points="${PG(Array(6).fill(k))}"/>`).join("")}</g>${hexNames()}${all?`<polygon points="${PG(all)}" fill="none" stroke="var(--sub)" stroke-width="1.6" stroke-dasharray="4 4"/>`:""}${w.filter(z=>shown.has(z.i)).reverse().map(z=>`<polygon points="${PG(z.x.f)}" style="fill:${col.get(z.i)};stroke:${col.get(z.i)}" fill-opacity=".12" stroke-width="2.4" stroke-linejoin="round"/>`).join("")}</svg><p class="sub">四角を押すと、重ねる記録を選べます。${all?'灰色の点線は、みんなの感想での味です。<a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています':""}</p>`:l.length?'<p class="sub">記録を押して「その時の味」を描くと、ここで見比べられます。</p>':'<p class="sub">飲むたびに、器や温度、その時の味を残せます。</p>'}
+ <ul id="drl">${l.map(({x,i})=>`<li>${col.has(i)?`<button type="button" class="sw" style="--c:${col.get(i)}" data-sw="${i}" aria-pressed="${shown.has(i)}" aria-label="${E(jd(x.d))}の味を重ねる"><i></i></button>`:"<span></span>"}<button type="button" class="go" data-dr="${i}"><b>${[jd(x.d),x.t,x.v].filter(Boolean).map(E).join("・")||"日付なし"}</b><span class="sub">${[ago(r.opened,x.d),agoB(r.btl,x.d),x.s?"★".repeat(Math.min(5,x.s|0)):""].filter(Boolean).map(E).join("・")}</span>${x.m?`<br>${E(x.m)}`:""}</button></li>`).join("")}</ul><button type="button" class="ghost" id="dadd">飲み方を足す</button>`}
+$("drk").onclick=e=>{const s=e.target.closest("[data-sw]"),g=e.target.closest("[data-dr]");if(s){const i=+s.dataset.sw;shown.has(i)?shown.delete(i):shown.add(i);drk();$("drk").querySelector(`[data-sw="${i}"]`).focus()}else if(g)openDrink(F.id,+g.dataset.dr);else if(e.target.id==="dadd")openDrink(F.id,-1)};
+/* n が -1 なら新しく足す。ここでの保存はその場で記録に書き込む */
+function openDrink(id,n){const r0=R.find(x=>x.id===id);if(!r0)return;const cur=F&&!F._new&&F.id===id,r=cur?{...r0,name:$("name").value||r0.name,pref:$("pref2").value,kura:$("kura").value,opened:$("opened").value,btl:normB($("btl").value)}:r0,l=r0.drinks||[],x=structuredClone(l[n]||{d:day()});
+ D={id,n,r,f:okF(x.f)?x.f:null,s:x.s|0,all:allTaste(r)};const c=K[kd(r)];
+ const home=r.met==="買った"||r.met==="もらった",first=l.map(z=>z.d).filter(isD).sort()[0];let op=r.opened||"";D.auto=!op&&home;if(D.auto)op=first&&first<x.d?first:x.d;
+ const more=(a,v)=>v&&!a.includes(v)?[...a,v]:a;chipE("c-dv","dv",more(c.ves,x.v),x.v);chipE("c-dt","dt",more(c.temp,x.t),x.t);
+ $("dn").textContent=r.name;$("ddh").textContent=n<0?"飲み方を足す":"飲んだ記録";$("dday").value=x.d||"";$("dop").value=op;$("dm").value=x.m||"";$("ddel").hidden=n<0;$("dsave").disabled=false;
+ const pr=l.map((z,i)=>({z,i})).filter(({z,i})=>i!==n&&okF(z.f)).sort((a,b)=>String(a.z.d).localeCompare(String(b.z.d))||a.i-b.i).pop();D.pre=pr?.z.f;$("dpre").hidden=!D.pre;$("dall").hidden=$("dcr").hidden=!D.all;
+ dpaint();if(!$("dd").open)$("dd").showModal();$("dd").scrollTop=0}
+const chipE=(box,name,a,v)=>{$(box).innerHTML=a.map((w,i)=>`<label><input type="radio" name="${name}" id="${name}${i}" value="${E(w)}"><span>${E(w)}</span></label>`).join("");$(box).querySelectorAll("input").forEach(e=>e.checked=e.value===v)};
+$("dst").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i}">★</button>`).join("");
+function dpaint(){hexDraw($("dx"),D.f||Array(6).fill(.5),D.f,D.all);$("dclr").hidden=!D.f;$("dst").querySelectorAll("button").forEach(b=>{b.className=+b.dataset.s<=D.s?"on":"";b.setAttribute("aria-pressed",+b.dataset.s===D.s)});
+ const d=$("dday").value,o=$("dop").value;$("dago").textContent=isD(o)&&isD(d)&&o>d?"開封日が、飲んだ日より後になっています。":[ago(o,d),agoB(D.r.btl,d)].filter(Boolean).join("・")+(D.auto&&o?"（開封日は自動で入れました。違っていたら直してください）":"")}
+$("dday").onchange=()=>{if(D.auto&&D.n<0&&!(R.find(x=>x.id===D.id)?.drinks||[]).length)$("dop").value=$("dday").value;dpaint()};$("dop").onchange=()=>{D.auto=false;dpaint()};
+$("dst").onclick=e=>{const s=+e.target.dataset.s;if(s){D.s=D.s===s?0:s;dpaint()}};
+$("dall").onclick=()=>{D.f=D.all.map(x=>Math.round(x*100)/100);dpaint()};$("dpre").onclick=()=>{D.f=[...D.pre];dpaint()};$("dclr").onclick=()=>{D.f=null;dpaint()};$("dc").onclick=()=>$("dd").close();
+async function dwrite(f,op){const r=structuredClone(R.find(x=>x.id===D.id));if(!r)return false;r.drinks=f(r.drinks||[]);if(op!==undefined){if(op)r.opened=op;else delete r.opened}
+ if(!await put(r))return false;if(F&&F.id===r.id){F.drinks=structuredClone(r.drinks);if(op!==undefined){F.opened=op;$("opened").value=op}shown=null;drk()}return r}
+$("df").onsubmit=async e=>{e.preventDefault();const v=k=>$("df").elements[k]?.value||"",x={d:$("dday").value,t:v("dt"),v:v("dv")};if(!isD(x.d))return;if(D.f)x.f=D.f.map(z=>Math.round(z*100)/100);if(D.s)x.s=D.s;const m=$("dm").value.trim();if(m)x.m=m;$("dsave").disabled=true;
+ if(await dwrite(l=>D.n<0?[...l,x]:l.map((z,i)=>i===D.n?x:z),$("dop").value)){$("dd").close();toast("飲んだ記録を保存しました")}else $("dsave").disabled=false};
+$("ddel").onclick=async()=>{const {id,n}=D,old=R.find(x=>x.id===id)?.drinks?.[n];if(await dwrite(l=>l.filter((_,i)=>i!==n))){$("dd").close();toast("飲んだ記録を消しました","元に戻す",()=>{D={id};dwrite(l=>[...l.slice(0,n),old,...l.slice(n)])})}};
 /* 味で探す：各軸を「全銘柄の中での順位(0〜1)」に直し、描いた形との距離が近い順に出す */
 let fso=ls.g("sake-find")==="near"?"near":"pop",pq=null,fv=null,fmax=8,fself="";
 function ranks(){if(!sd)return[];if(pq?.of===sd)return pq.l;const l=sd.rows.filter(x=>x.f),s=AX.map((_,i)=>l.map(x=>x.f[i]).sort((a,b)=>a-b));
@@ -340,10 +400,12 @@ function ranks(){if(!sd)return[];if(pq?.of===sd)return pq.l;const l=sd.rows.filt
 const PT=(i,v,R=70)=>{const z=(i*60-90)*Math.PI/180;return[(R*v*Math.cos(z)).toFixed(1),(R*v*Math.sin(z)).toFixed(1)]},PG=(v,R)=>v.map((x,i)=>PT(i,x,R).join()).join(" ");
 const PRE_T=[["華やかで軽い",[.95,.45,.15,.35,.25,.9]],["すっきり辛口",[.25,.3,.35,.5,.95,.7]],["芳醇でどっしり",[.2,.9,.95,.4,.5,.1]],["穏やかでやさしい",[.35,.5,.35,.95,.35,.5]]];
 function myShape(){ranks();const l=S("日本酒").filter(r=>r.star>3).map(r=>sdFind(r.name,r.pref,r.kura)?.q).filter(Boolean);return l.length>2?AX.map((_,i)=>l.reduce((a,q)=>a+q[i],0)/l.length):null}
-function fdraw(){const v=fv||Array(6).fill(.5);
- if(!$("fx").firstChild){$("fx").innerHTML=`<g fill="none" stroke="var(--sub)" stroke-opacity=".45" stroke-width=".7">${[.25,.5,.75,1].map(k=>`<polygon points="${PG(Array(6).fill(k))}"/>`).join("")}${AX.map((_,i)=>`<path d="M0 0L${PT(i,1).join(" ")}"/>`).join("")}</g><g fill="var(--ink)">${AX.map((x,i)=>{const z=(i*60-90)*Math.PI/180,c=Math.cos(z);return`<text x="${(80*c).toFixed(1)}" y="${(85*Math.sin(z)+4).toFixed(1)}" text-anchor="${Math.abs(c)<.1?"middle":c>0?"start":"end"}">${x}</text>`}).join("")}</g><polygon id="fpoly" fill="#c8321a" fill-opacity=".28" stroke="#c8321a" stroke-width="2.5" stroke-linejoin="round"/>${AX.map((x,i)=>`<circle r="6.5" data-ax="${i}" fill="#c8321a" stroke="var(--bg)" stroke-width="2" tabindex="0" role="slider" aria-label="${x}" aria-valuemin="0" aria-valuemax="100"/>`).join("")}`}
- $("fpoly").setAttribute("points",PG(v));$("fpoly").style.opacity=fv?1:.35;
- document.querySelectorAll("#fx [data-ax]").forEach((c,i)=>{const [x,y]=PT(i,v[i]);c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("aria-valuenow",Math.round(v[i]*100))})}
+function hexDraw(el,v,on,ref){
+ if(!el.firstChild)el.innerHTML=`<g fill="none" stroke="var(--sub)" stroke-opacity=".45" stroke-width=".7">${[.25,.5,.75,1].map(k=>`<polygon points="${PG(Array(6).fill(k))}"/>`).join("")}${AX.map((_,i)=>`<path d="M0 0L${PT(i,1).join(" ")}"/>`).join("")}</g>${hexNames()}<polygon class="ref" fill="none" stroke="var(--aitx)" stroke-width="1.8" stroke-dasharray="5 4"/><polygon class="me" fill="#c8321a" fill-opacity=".28" stroke="#c8321a" stroke-width="2.5" stroke-linejoin="round"/>${AX.map((x,i)=>`<circle r="6.5" data-ax="${i}" fill="#c8321a" stroke="var(--bg)" stroke-width="2" tabindex="0" role="slider" aria-label="${x}" aria-valuemin="0" aria-valuemax="100"/>`).join("")}`;
+ const q=s=>el.querySelector(s);q(".me").setAttribute("points",PG(v));q(".me").style.opacity=on?1:.35;q(".ref").setAttribute("points",ref?PG(ref):"");
+ el.querySelectorAll("[data-ax]").forEach((c,i)=>{const [x,y]=PT(i,v[i]);c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("aria-valuenow",Math.round(v[i]*100))})}
+const hexNames=()=>`<g fill="var(--ink)">${AX.map((x,i)=>{const z=(i*60-90)*Math.PI/180,c=Math.cos(z);return`<text x="${(80*c).toFixed(1)}" y="${(85*Math.sin(z)+4).toFixed(1)}" text-anchor="${Math.abs(c)<.1?"middle":c>0?"start":"end"}">${x}</text>`}).join("")}</g>`;
+const fdraw=()=>hexDraw($("fx"),fv||Array(6).fill(.5),fv);
 function fsearch(){const l=ranks(),p=$("fa").value,nw=$("fn").checked;if(!l.length){$("fm").textContent=sdBusy?"味わいのデータを受け取っています。少しお待ちください。":"味わいのデータがまだありません。設定の「データを取り直す」を押してください。";$("fl").innerHTML="";$("fo").hidden=true;return}
  if(!fv){$("fm").textContent="なぞるか、上のボタンから選んでください。";$("fl").innerHTML="";$("fo").hidden=true;return}
  const met=new Set(S("日本酒").map(r=>nk(r.kura)).filter(Boolean));
@@ -362,14 +424,17 @@ $("fa").innerHTML='<option value="">全国</option>'+PS.map(p=>`<option>${p}</op
 $("fa").onchange=$("fn").onchange=()=>{fmax=8;fsearch()};$("fso").onclick=e=>{const k=e.target.dataset.so;if(k){fso=k;ls.s("sake-find",k);fmax=8;fsearch()}};$("fo").onclick=()=>{fmax+=12;fsearch()};$("fc").onclick=()=>$("fd").close();
 $("fp").onclick=e=>{const k=e.target.dataset.fs;if(k)fset(k==="me"?myShape():PRE_T[k][1])};
 $("fl").onclick=async e=>{const y=sd?.rows[e.target.dataset.fw];if(y){const on=wished(y);await wput(l=>on?l.filter(w=>!sameW(w,y)):l.concat({id:Date.now(),n:y.n,p:y.p,k:y.k}));const z=wished(y),b=e.target;b.textContent=z?"✓ 飲みたい":"飲みたい";b.classList.toggle("on2",z);b.setAttribute("aria-pressed",z);return}const x=sd?.rows[e.target.dataset.frec];if(x){$("fd").close();open({...fresh0(x.p),name:x.n,kura:x.k},true)}};
-{let lp=null;const at=e=>{const m=$("fx").getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
+/* 六角形をなぞって形を変える。val()=いまの配列(なければ作る)、up()=変わったあと */
+function hexPad(el,val,up){let lp=null,fv;const at=e=>{const m=el.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
  const put1=([x,y])=>{const d=Math.hypot(x,y)/70;if(d<.06){if(lp.ax>=0)fv[lp.ax]=0;return}const i=Math.round(((Math.atan2(y,x)*180/Math.PI+90+360)%360)/60)%6,z=(i*60-90)*Math.PI/180;let g=Math.abs(Math.atan2(y,x)-z);g=Math.min(g,2*Math.PI-g);
   /* 通りすぎるときは、軸にいちばん近い所の高さを採る */
   if(lp.ax!==i){lp.ax=i;lp.g=9}if(g>.17&&g>lp.g+.07)return;lp.g=Math.min(lp.g,g);fv[i]=Math.min(1,Math.max(0,(x*Math.cos(z)+y*Math.sin(z))/70))};
- $("fx").onpointerdown=e=>{e.preventDefault();try{$("fx").setPointerCapture(e.pointerId)}catch{}fv??=Array(6).fill(.5);fself="";fmax=8;lp={p:at(e),ax:-1,g:9};put1(lp.p);fup()};
- $("fx").onpointermove=e=>{if(!lp)return;const b=at(e),a=lp.p,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4);for(let i=1;i<=n;i++)put1([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);lp.p=b;fup()};
- $("fx").onpointerup=$("fx").onpointercancel=()=>{lp=null};
- $("fx").onkeydown=e=>{const i=e.target.dataset?.ax,s={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[e.key];if(i==null||!s)return;e.preventDefault();fv??=Array(6).fill(.5);fself="";fv[i]=Math.min(1,Math.max(0,fv[i]+s));fup()}}
+ el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}fv=val();lp={p:at(e),ax:-1,g:9};put1(lp.p);up()};
+ el.onpointermove=e=>{if(!lp)return;const b=at(e),a=lp.p,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4);for(let i=1;i<=n;i++)put1([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);lp.p=b;up()};
+ el.onpointerup=el.onpointercancel=()=>{lp=null};
+ el.onkeydown=e=>{const i=e.target.dataset?.ax,s={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[e.key];if(i==null||!s)return;e.preventDefault();fv=val();fv[i]=Math.min(1,Math.max(0,fv[i]+s));up()}}
+hexPad($("dx"),()=>D.f??=Array(6).fill(.5),()=>dpaint());
+hexPad($("fx"),()=>{fself="";fmax=8;return fv??=Array(6).fill(.5)},()=>fup());
 document.addEventListener("click",e=>{if(e.target.closest("[data-find]"))fopen();const s=e.target.closest("[data-sim]");if(s){ranks();const x=sdFind($("name").value,$("pref2").value,$("kura").value);if(x?.q)fopen(x.q,x.n)}});
 /* ★4以上をつけた日本酒の平均。3本そろったら点線で重ねる */
 function myTaste(){const l=S("日本酒").filter(r=>r.star>3&&r.id!==F?.id).map(r=>sdFind(r.name,r.pref,r.kura)?.f).filter(Boolean);return l.length>2?AX.map((_,i)=>l.reduce((a,f)=>a+f[i],0)/l.length):null}
@@ -395,6 +460,7 @@ function readLabel(raw,k){const o={},s=raw.normalize("NFKC").replace(/[ \t\u3000
  o.kura=b&&b[2].length>1?b[2]:cut(mk)||m(/([\p{Script=Han}ァ-ヶ々ー]{1,8}(?:酒造場|酒造店|酒造|醸造))(?:株|\(株|合|有|$)/u,s.split("\n").map(cut).join("\n"))||m(/(?:株式会社|合名会社|合資会社|有限会社)([\p{Script=Han}ぁ-んァ-ヶ々ー]{2,12})/u,s);
  o.pref=m(/(北海道|東京|京都|大阪|(?:神奈川|和歌山|鹿児島|[\p{Script=Han}]{2})(?=県))/u)?.slice(-3);if(!P[o.pref])o.pref=PS.find(p=>p!=="京都"&&one.includes(p+"県"))||(/京都[府市]/.test(one)?"京都":"")||(b&&b[2].length>1?b[1]:"");
  const ab=one.match(/アルコール(?:分|度数)?[::]?(\d{1,2}(?:\.\d)?)(?:度|%)?(?:以上|[~〜\-])?(\d{1,2}(?:\.\d)?)?(?:度|%)/);if(ab)o.abv=ab[1]+(ab[2]?"〜"+ab[2]:"");
+ o.btl=normB(m(/(?:製造年月日?|製造日|瓶詰め?(?:年月日?|日)?|詰口(?:年月日?|日)?|出荷年月日?)[::]?((?:20\d\d|令和\d{1,2}|R\d{1,2}|\d{1,2})[.\-\/年]\d{1,2}(?:[.\-\/月]\d{1,2})?)/));
  if(k==="焼酎"){const g=m(/原材料名?[::]?(.{1,40})/)||one;o.type=/泡盛/.test(one)?"泡盛":/黒糖/.test(g)?"黒糖焼酎":/(さつま|薩摩|サツマ)(いも|芋|イモ)|甘藷|芋/.test(g)?"芋焼酎":/そば|蕎麦/.test(g)?"そば焼酎":/麦/.test(g)?"麦焼酎":/焼酎/.test(one)&&/米/.test(g)?"米焼酎":"";
   o.koji=["白麹","黒麹","黄麹"].filter(x=>one.includes(x)).map(x=>x[0]).join("・");o.still=/減圧/.test(one)?"減圧":/常圧/.test(one)?"常圧":""}
  else{o.type=["純米大吟醸","特別純米","純米吟醸","大吟醸","特別本醸造","本醸造","吟醸","純米"].find(x=>one.includes(x))||(/スパークリング/.test(one)?"スパークリング":/にごり/.test(one)?"にごり":"");
@@ -404,27 +470,28 @@ function readLabel(raw,k){const o={},s=raw.normalize("NFKC").replace(/[ \t\u3000
   o.smv=m(/日本酒度[^+\-−±\d]{0,4}([+\-−±]?\d{1,2}(?:\.\d)?)/)?.replace("−","-");o.acid=m(/(?<!アミノ)酸度[^\d]{0,4}(\d(?:\.\d{1,2})?)/);
   o.hiire=["無濾過","生貯蔵","生詰","原酒"].filter(x=>one.includes(x)).concat(/生酒|生原酒|本生/.test(one)?"生酒":[]).concat(/(一回|1回|一度)火入/.test(one)?"一回火入れ":/火入/.test(one)?"火入れ":[]).join("、")}
  return Object.fromEntries(Object.entries(o).filter(x=>x[1]))}
-const LB={kura:"蔵元",pref:"都道府県",type:"種類"};
+const LB={btl:"瓶詰め",kura:"蔵元",pref:"都道府県",type:"種類"};
 $("label").oninput=e=>{const v=e.target.value;if(v.trim().length<4){$("got").textContent="";return}
  const o=readLabel(v,kd(F)),done=[];F._lb??={};
  for(const k in o){const x=form.elements[k];if(!x)continue;if(!x.value||x.value===F._lb[k]||x.value===F["_a"+k]){x.value=o[k];if(x.value){F._lb[k]=x.value;done.push(k)}}}
  const D=Object.fromEntries(K[kd(F)].deep);$("deep").hidden=!mode&&!K[kd(F)].deep.some(d=>d[0]!=="date"&&form.elements[d[0]].value);
- flavor();$("got").textContent=done.length?`読み取れたもの：${done.map(k=>`${LB[k]||D[k]} ${form.elements[k].value}`).join("、")}。違っていたら直してください。`:"読み取れる項目がありませんでした。文字はそのまま保存されます。"};
+ flavor();noteB();$("got").textContent=done.length?`読み取れたもの：${done.map(k=>`${LB[k]||D[k]} ${form.elements[k].value}`).join("、")}。違っていたら直してください。`:"読み取れる項目がありませんでした。文字はそのまま保存されます。"};
 form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name)return;$("save").disabled=true;
  const own=K[kd(F)].deep.map(d=>d[0]);for(const k in K)for(const [d] of K[k].deep)if(!own.includes(d))delete F[d];
+ F.btl=normB(F.btl);
  const r=Object.fromEntries(Object.entries(F).filter(([k,v])=>k[0]!=="_"&&v!==""&&v!=null));
- if(F._new){r.at=Date.now();r.date=r.date||day();if(F._temp||F.met==="お店で飲んだ")r.drinks=[{d:r.date,t:F._temp||""}]}else if(r.met!==R.find(x=>x.id===r.id)?.met)delete r.done;delete r.home;
+ if(F._new){r.at=Date.now();r.date=r.date||day();if(F._temp||F._ves||F.met==="お店で飲んだ"){r.drinks=[{d:r.date,t:F._temp||"",v:F._ves||""}];if((r.met==="買った"||r.met==="もらった")&&!r.opened)r.opened=r.date}}else if(r.met!==R.find(x=>x.id===r.id)?.met)delete r.done;delete r.home;
  if(F._back){try{await idb("readwrite",s=>s.put(F._back,"back:"+r.id));r.back=true}catch{toast("裏ラベルの写真を保存できませんでした");$("save").disabled=false;return}}else if(F._back===null)delete r.back;
  if(r.pref){sel=r.pref;mk=kd(r)}
  const wid=F._wish,isN=F._new;
- if(await put(r)){$("dlg").close();F=null;if(isN&&kd(r)==="日本酒"){const g=w=>w.id===wid||sameW(w,{n:r.name,p:r.pref});if(W.some(g))wput(l=>l.filter(w=>!g(w)))}if($("toast").hidden)toast("保存しました")}else $("save").disabled=false};
+ if(await put(r)){$("dlg").close();F=null;if(isN&&kd(r)==="日本酒"){const g=w=>w.id===wid||sameW(w,{n:r.name,p:r.pref});if(W.some(g))wput(l=>l.filter(w=>!g(w)))}if(isN&&r.drinks?.length)toast("保存しました","味も書く",()=>openDrink(r.id,0));else if($("toast").hidden)toast("保存しました")}else $("save").disabled=false};
 $("close").onclick=()=>$("dlg").close();$("dlg").onclose=()=>{F=null};
 $("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(r&&await rm(r))$("dlg").close()};
 $("add").onclick=()=>open(fresh0("",tab==="map"?mk:""),true);
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-v],[data-open],[data-drink],[data-empty],[data-back],[data-addpref],[data-p],[data-mk]");if(!b)return;const d=b.dataset;
  if(d.v)show(d.v);else if(d.mk){mk=d.mk;seen=null;draw()}else if(d.p){sel=sel===d.p?"":d.p;draw()}else if(d.addpref)open(fresh0(d.addpref,mk),true);
  else{const r=structuredClone(R.find(x=>x.id===(d.open||d.drink||d.empty||d.back)));if(!r)return;if(d.open)open(r,false);
-  else if(d.drink){b.disabled=true;(r.drinks??=[]).push({d:day(),t:d.t});if(await put(r))toast(`${r.name}を${d.t}で。記録しました`)}
+  else if(d.drink){b.disabled=true;const n0=(r.drinks??=[]).length;if(!r.opened&&!n0)r.opened=day();r.drinks.push({d:day(),t:d.t});if(await put(r))toast(`${r.name}を${d.t}で。記録しました`,"器や味も書く",()=>openDrink(r.id,n0))}
   else if(d.back){delete r.done;if(await put(r))toast("「いま家にあるお酒」に戻しました")}
   else{r.done=true;if(await put(r))toast("棚から下げました。ノートからいつでも戻せます","元に戻す",()=>put({...r,done:false}))}}});
 $("map").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.p){e.preventDefault();const p=e.target.dataset.p;sel=p;draw();document.querySelector(`#map [data-p="${p}"]`).focus()}};
@@ -438,7 +505,7 @@ $("out").onclick=async()=>{const backs={};for(const x of R)if(x.back){const d=aw
 $("in").onclick=()=>$("file").click();
 $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let l,bk={};try{const j=JSON.parse(await f.text());l=j.notes;bk=j.backs||{};if(Array.isArray(l)&&Array.isArray(j.wish)){const s=v=>typeof v==="string"?v.slice(0,80):"",a=j.wish.filter(w=>w&&s(w.n)).map((w,i)=>({id:+w.id||Date.now()+i,n:s(w.n),p:P[w.p]?w.p:"",k:s(w.k)})).filter(w=>!wished(w)&&!W.some(x=>x.id===w.id));if(a.length)await wput(l=>l.concat(a))}if(!Array.isArray(l))throw 0}catch{return toast("このファイルは読み込めませんでした")}
  const S=v=>typeof v==="string",n=l.filter(r=>r&&S(r.id)&&/^[\w-]{1,60}$/.test(r.id)&&S(r.name)&&!R.some(x=>x.id===r.id));let k=0;
- for(const r of n){r.words=Array.isArray(r.words)?r.words.filter(S):[];r.drinks=Array.isArray(r.drinks)?r.drinks.filter(d=>d&&S(d.d)):[];r.star=Math.min(5,Math.max(0,r.star|0));delete r.back;if(isImg(bk[r.id])){try{await idb("readwrite",s=>s.put(bk[r.id],"back:"+r.id));r.back=true}catch{}}if(!await put(r))return;k++}
+ for(const r of n){r.words=Array.isArray(r.words)?r.words.filter(S):[];r.drinks=Array.isArray(r.drinks)?r.drinks.filter(d=>d&&S(d.d)).map(d=>({d:d.d,t:S(d.t)?d.t:"",v:S(d.v)?d.v:"",...(okF(d.f)?{f:d.f}:{}),...(d.s?{s:Math.min(5,Math.max(0,d.s|0))}:{}),...(S(d.m)?{m:d.m}:{})})):[];r.star=Math.min(5,Math.max(0,r.star|0));delete r.back;if(isImg(bk[r.id])){try{await idb("readwrite",s=>s.put(bk[r.id],"back:"+r.id));r.back=true}catch{}}if(!await put(r))return;k++}
  toast(k?`${k}件を追加しました`:"新しい記録はありませんでした")};
 addEventListener("claude:export",e=>e.detail.setRows("#list",R.map(r=>({銘柄:r.name,県:r.pref||"",蔵元:r.kura||"",種類:r.type||"",お店:r.shop||"",好み:String(r.star||""),感想:(r.words||[]).join("、"),ひとこと:r.memo||"",日付:r.date||"",お酒:kd(r)}))));
 
