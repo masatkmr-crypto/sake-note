@@ -97,7 +97,7 @@ form label.l,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}fi
 #flv{background:var(--soft);border-radius:10px;padding:14px}#flv svg{display:block;width:100%;max-width:320px;margin:auto}#flv .tags{justify-content:center;margin-bottom:6px}#flv a,#sdn a{color:inherit}
 input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;text-align:start}input::-webkit-date-and-time-value{text-align:start}
 #ph{display:flex;gap:14px;align-items:flex-start}#ph>div{display:grid;justify-items:center}.slot{width:112px;height:140px;padding:0;border:1px dashed var(--sub);border-radius:8px;background:var(--soft);overflow:hidden;display:grid;place-items:center}.slot img{width:112px;height:140px;object-fit:cover}.off{background:none;border:0;text-decoration:underline;color:var(--sub);font-size:14px}form details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}form details summary::before{content:"？ "}
-#big{height:auto;max-height:100dvh;width:min(900px,100%);background:#000;color:#fff}#big img{display:block;width:100%;max-height:calc(100dvh - 76px);object-fit:contain}#big div{display:flex;justify-content:space-between;padding:14px 16px}
+#big{height:fit-content;max-height:100dvh;width:min(900px,100%);background:#000;color:#fff}#big img{display:block;width:100%;max-height:calc(100dvh - 76px);object-fit:contain}#big div{display:flex;justify-content:space-between;padding:14px 16px}
 #st{display:flex}#st button{background:none;border:0;font-size:32px;line-height:1;width:48px;padding:0;color:var(--line)}#st .on{color:light-dark(#c8321a,#ff8a70)}
 </style>
 <form id="form" autocomplete="off"><div class="hd"><h2 id="dt">お酒を記録</h2><button type="button" class="ghost" id="close">閉じる</button></div>
@@ -122,7 +122,7 @@ input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;displ
 <div><label class="l" for="memo">ひとこと</label><textarea id="memo" name="memo" rows="3" maxlength="2000" placeholder="合わせた料理、一緒に飲んだ人など"></textarea></div>
 <div><label class="l" for="type">種類</label><select id="type" name="type"></select></div>
 <div id="deep" class="two"></div>
-<div class="ft"><button type="button" class="ghost" id="del">消す</button><button class="main" id="save">保存する</button></div></form></dialog>
+<div class="ft"><button type="button" class="off" id="del">このお酒を消す</button><button type="button" class="ghost" id="close2">閉じる</button><button class="main" id="save">保存する</button></div></form></dialog>
 <dialog id="fd" aria-labelledby="fh"><style>
 #fd>div{padding:20px max(16px,4%)}#fd .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #fx{display:block;width:100%;max-width:380px;margin:4px auto 0;touch-action:none;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#fx [role=slider]{cursor:grab}#fx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
@@ -153,8 +153,9 @@ input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;displ
 <fieldset><legend>その時の味</legend><p class="sub">感じた強さを、指でなぞって描いてください。描かなくても保存できます。</p><svg id="dx" viewBox="-128 -100 256 200" role="group" aria-label="その時の味"></svg><div class="chips" style="justify-content:center"><button type="button" id="dall">みんなの味から始める</button><button type="button" id="dpre">前回の味から始める</button><button type="button" id="dclr">消す</button></div><p class="sub" id="dcr" hidden>青い点線は、みんなの感想での味です。<a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています</p></fieldset>
 <fieldset><legend>この飲み方の好み</legend><div id="dst"></div></fieldset>
 <div><label class="l" for="dm">ひとこと</label><textarea id="dm" rows="2" maxlength="500" placeholder="前より丸くなった、など"></textarea></div>
-<div class="ft"><button type="button" class="ghost" id="ddel">消す</button><button class="main" id="dsave">保存する</button></div></form></dialog>
+<div class="ft"><button type="button" class="off" id="ddel">この回を消す</button><button class="main" id="dsave">保存する</button></div></form></dialog>
 <dialog id="big" aria-label="ラベルの写真"><img id="bimg" alt="ラベルの写真"><div><button class="ghost" id="bre">撮り直す</button><button class="ghost" id="bcl">閉じる</button></div></dialog>
+<dialog id="ask" aria-labelledby="askh" aria-describedby="askp"><style>#ask{height:fit-content;width:min(420px,calc(100% - 32px));border-radius:16px;padding:22px 20px}#ask p{margin:8px 0 18px}#ask div{display:grid;gap:10px}#ask .ghost{min-height:48px}form .ft #close2,form .ft #save{margin-inline-start:auto}</style><h3 id="askh"></h3><p id="askp"></p><div id="askb"></div></dialog>
 <script>
 {
 const MAP=[
@@ -224,8 +225,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.9.1';
+const APP_VERSION='1.9.2';
 const APP_RELEASES=[
+ {v:'1.9.2',date:'2026-12-24',text:'消す前に確認するようにしました。「保存する」は、何か直したときだけ出ます'},
  {v:'1.9.1',date:'2026-12-24',text:'ノートのお酒を押しやすくしました。製造年月は、年と月を選ぶだけで入ります'},
  {v:'1.9.0',date:'2026-12-24',text:'1本のお酒に、飲み方を何回でも残せるように。器、温度、開封からの日数、その時の味を見比べられます'},
  {v:'1.8.0',date:'2026-12-23',text:'「味で探す」を人気順でも並べられるようになりました'},
@@ -316,8 +318,8 @@ function kindForm(k){const c=K[k];chip("c-temp","temp","radio",c.temp);chip("c-v
  $("name").placeholder="例："+c.ex;$("dl-name").innerHTML=opts(new Set([...S(k).map(r=>r.name),...c.b.map(b=>b[0])]))}
 $("st").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i}">★</button>`).join("");
 const form=$("form"),TX=()=>["name","pref","kura","shop","memo","label","btl","opened","type",...K[kd(F)].deep.map(d=>d[0])];
-function paint(){const s=F.star||0;document.querySelectorAll("#st button").forEach(b=>{b.className=+b.dataset.s<=s?"on":"";b.setAttribute("aria-pressed",+b.dataset.s===s)});for(const [n,v] of [["",F.photo],["2",F._back]]){$("pimg"+n).hidden=$("unpick"+n).hidden=!v;$("pick"+n).lastElementChild.hidden=!!v;if(v)$("pimg"+n).src=v}}
-function open(r,isNew){F=structuredClone(r);F._new=isNew;fill();flavor();shown=null;drk();noteB();$("dlg").scrollTop=0;if(!sd)sdLoad();if(F.back&&F._back===undefined){const c=F;backOf(F.id).then(d=>{if(F===c&&d&&c._back===undefined){c._back=d;paint()}}).catch(()=>{})}}
+function paint(){const s=F.star||0;document.querySelectorAll("#st button").forEach(b=>{b.className=+b.dataset.s<=s?"on":"";b.setAttribute("aria-pressed",+b.dataset.s===s)});for(const [n,v] of [["",F.photo],["2",F._back]]){$("pimg"+n).hidden=$("unpick"+n).hidden=!v;$("pick"+n).lastElementChild.hidden=!!v;if(v)$("pimg"+n).src=v}saveBtn()}
+function open(r,isNew){F=structuredClone(r);F._new=isNew;fill();flavor();shown=null;drk();noteB();B0=now0();saveBtn();$("dlg").scrollTop=0;if(!sd)sdLoad();if(F.back&&F._back===undefined){const c=F;backOf(F.id).then(d=>{if(F===c&&d&&c._back===undefined){c._back=c._b0=d;paint()}}).catch(()=>{})}}
 const backOf=id=>idb("readonly",s=>s.get("back:"+id));
 function fill(){const isNew=F._new,kn=kd(F);form.reset();kindForm(kn);TX().forEach(k=>form.elements[k].value=F[k]??"");$("kfs").hidden=!sho&&kn!=="焼酎";document.querySelectorAll("#form [name=kind]").forEach(e=>e.checked=e.value===kn);
  document.querySelectorAll("#form [name=met]").forEach(e=>e.checked=e.value===F.met);document.querySelectorAll("#form [name=words]").forEach(e=>e.checked=(F.words||[]).includes(e.value));document.querySelectorAll("#form [name=temp]").forEach(e=>e.checked=e.value===F._temp);document.querySelectorAll("#form [name=ves]").forEach(e=>e.checked=e.value===F._ves);
@@ -386,19 +388,19 @@ function openDrink(id,n){const r0=R.find(x=>x.id===id);if(!r0)return;const cur=F
  const more=(a,v)=>v&&!a.includes(v)?[...a,v]:a;chipE("c-dv","dv",more(c.ves,x.v),x.v);chipE("c-dt","dt",more(c.temp,x.t),x.t);
  $("dn").textContent=r.name;$("ddh").textContent=n<0?"飲み方を足す":"飲んだ記録";$("dday").value=x.d||"";$("dop").value=op;$("dm").value=x.m||"";$("ddel").hidden=n<0;$("dsave").disabled=false;
  const pr=l.map((z,i)=>({z,i})).filter(({z,i})=>i!==n&&okF(z.f)).sort((a,b)=>String(a.z.d).localeCompare(String(b.z.d))||a.i-b.i).pop();D.pre=pr?.z.f;$("dpre").hidden=!D.pre;$("dall").hidden=$("dcr").hidden=!D.all;
- dpaint();if(!$("dd").open)$("dd").showModal();$("dd").scrollTop=0}
+ dpaint();D0=dsig();if(!$("dd").open)$("dd").showModal();$("dd").scrollTop=0}
 const chipE=(box,name,a,v)=>{$(box).innerHTML=a.map((w,i)=>`<label><input type="radio" name="${name}" id="${name}${i}" value="${E(w)}"><span>${E(w)}</span></label>`).join("");$(box).querySelectorAll("input").forEach(e=>e.checked=e.value===v)};
 $("dst").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i}">★</button>`).join("");
 function dpaint(){hexDraw($("dx"),D.f||Array(6).fill(.5),D.f,D.all);$("dclr").hidden=!D.f;$("dst").querySelectorAll("button").forEach(b=>{b.className=+b.dataset.s<=D.s?"on":"";b.setAttribute("aria-pressed",+b.dataset.s===D.s)});
  const d=$("dday").value,o=$("dop").value;$("dago").textContent=isD(o)&&isD(d)&&o>d?"開封日が、飲んだ日より後になっています。":[ago(o,d),agoB(D.r.btl,d)].filter(Boolean).join("・")+(D.auto&&o?"（開封日は自動で入れました。違っていたら直してください）":"")}
 $("dday").onchange=()=>{if(D.auto&&D.n<0&&!(R.find(x=>x.id===D.id)?.drinks||[]).length)$("dop").value=$("dday").value;dpaint()};$("dop").onchange=()=>{D.auto=false;dpaint()};
 $("dst").onclick=e=>{const s=+e.target.dataset.s;if(s){D.s=D.s===s?0:s;dpaint()}};
-$("dall").onclick=()=>{D.f=D.all.map(x=>Math.round(x*100)/100);dpaint()};$("dpre").onclick=()=>{D.f=[...D.pre];dpaint()};$("dclr").onclick=()=>{D.f=null;dpaint()};$("dc").onclick=()=>$("dd").close();
+$("dall").onclick=()=>{D.f=D.all.map(x=>Math.round(x*100)/100);dpaint()};$("dpre").onclick=()=>{D.f=[...D.pre];dpaint()};$("dclr").onclick=()=>{D.f=null;dpaint()};$("dc").onclick=()=>closeDrink();
 async function dwrite(f,op){const r=structuredClone(R.find(x=>x.id===D.id));if(!r)return false;r.drinks=f(r.drinks||[]);if(op!==undefined){if(op)r.opened=op;else delete r.opened}
- if(!await put(r))return false;if(F&&F.id===r.id){F.drinks=structuredClone(r.drinks);if(op!==undefined){F.opened=op;$("opened").value=op}shown=null;drk()}return r}
+ if(!await put(r))return false;if(F&&F.id===r.id){F.drinks=structuredClone(r.drinks);if(op!==undefined){F.opened=op;$("opened").value=op;if(B0)B0.opened=op}shown=null;drk();saveBtn()}return r}
 $("df").onsubmit=async e=>{e.preventDefault();const v=k=>$("df").elements[k]?.value||"",x={d:$("dday").value,t:v("dt"),v:v("dv")};if(!isD(x.d))return;if(D.f)x.f=D.f.map(z=>Math.round(z*100)/100);if(D.s)x.s=D.s;const m=$("dm").value.trim();if(m)x.m=m;$("dsave").disabled=true;
  if(await dwrite(l=>D.n<0?[...l,x]:l.map((z,i)=>i===D.n?x:z),$("dop").value)){$("dd").close();toast("飲んだ記録を保存しました")}else $("dsave").disabled=false};
-$("ddel").onclick=async()=>{const {id,n}=D,old=R.find(x=>x.id===id)?.drinks?.[n];if(await dwrite(l=>l.filter((_,i)=>i!==n))){$("dd").close();toast("飲んだ記録を消しました","元に戻す",()=>{D={id};dwrite(l=>[...l.slice(0,n),old,...l.slice(n)])})}};
+$("ddel").onclick=async()=>{const {id,n}=D,z=R.find(x=>x.id===id)?.drinks?.[n];if(!z||await ask("この回の記録を消しますか？",`${[jd(z.d),z.t,z.v].filter(Boolean).join("・")}の記録が消えます。お酒そのものは残ります。`,["消す","やめる"],1)!==0)return;const old=R.find(x=>x.id===id)?.drinks?.[n];if(await dwrite(l=>l.filter((_,i)=>i!==n))){$("dd").close();toast("飲んだ記録を消しました","元に戻す",()=>{D={id};dwrite(l=>[...l.slice(0,n),old,...l.slice(n)])})}};
 /* 味で探す：各軸を「全銘柄の中での順位(0〜1)」に直し、描いた形との距離が近い順に出す */
 let fso=ls.g("sake-find")==="near"?"near":"pop",pq=null,fv=null,fmax=8,fself="";
 function ranks(){if(!sd)return[];if(pq?.of===sd)return pq.l;const l=sd.rows.filter(x=>x.f),s=AX.map((_,i)=>l.map(x=>x.f[i]).sort((a,b)=>a-b));
@@ -411,6 +413,20 @@ function hexDraw(el,v,on,ref){
  if(!el.firstChild)el.innerHTML=`<g fill="none" stroke="var(--sub)" stroke-opacity=".45" stroke-width=".7">${[.25,.5,.75,1].map(k=>`<polygon points="${PG(Array(6).fill(k))}"/>`).join("")}${AX.map((_,i)=>`<path d="M0 0L${PT(i,1).join(" ")}"/>`).join("")}</g>${hexNames()}<polygon class="ref" fill="none" stroke="var(--aitx)" stroke-width="1.8" stroke-dasharray="5 4"/><polygon class="me" fill="#c8321a" fill-opacity=".28" stroke="#c8321a" stroke-width="2.5" stroke-linejoin="round"/>${AX.map((x,i)=>`<circle r="6.5" data-ax="${i}" fill="#c8321a" stroke="var(--bg)" stroke-width="2" tabindex="0" role="slider" aria-label="${x}" aria-valuemin="0" aria-valuemax="100"/>`).join("")}`;
  const q=s=>el.querySelector(s);q(".me").setAttribute("points",PG(v));q(".me").style.opacity=on?1:.35;q(".ref").setAttribute("points",ref?PG(ref):"");
  el.querySelectorAll("[data-ax]").forEach((c,i)=>{const [x,y]=PT(i,v[i]);c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("aria-valuenow",Math.round(v[i]*100))})}
+/* 確認の画面。押したボタンの番号を返す。戻る操作は -1。最後のボタンが「やめる」側で、最初に選ばれている */
+let askEnd=null;function ask(h,p,b,main=0){$("askh").textContent=h;$("askp").textContent=p;$("askb").innerHTML=b.map((x,i)=>`<button type="button" class="${i===main?"main":"ghost"}" data-i="${i}">${E(x)}</button>`).join("");return new Promise(ok=>{askEnd=ok;$("ask").showModal();$("askb").lastElementChild.focus()})}
+$("askb").onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const f=askEnd;askEnd=null;$("ask").close();f?.(+i)};$("ask").onclose=()=>{const f=askEnd;askEnd=null;f?.(-1)};
+/* 開いたときの中身(B0)と比べて、直した所があるかを見る。飲んだ記録はその場で保存されるので含めない */
+let B0=null,D0="";
+const now0=()=>({...Object.fromEntries(TX().map(k=>[k,form.elements[k]?.value.trim()??""])),kind:kd(F),met:form.elements.met.value,temp:form.elements.temp.value,ves:form.elements.ves.value,words:[...document.querySelectorAll("#form [name=words]:checked")].map(e=>e.value).join(),star:F.star||0,photo:F.photo||"",back:(F._back||"")===(F._b0||"")?"":"1"});
+const dirty=()=>{if(!F||!B0)return false;const a=now0();return[...new Set([...Object.keys(a),...Object.keys(B0)])].some(k=>!(F._new&&k==="kind")&&(a[k]??"")!==(B0[k]??""))};
+function saveBtn(){if(!F)return;const on=F._new||dirty();$("save").hidden=!on;$("close2").hidden=on}
+for(const k of["input","change","click"])form.addEventListener(k,()=>requestAnimationFrame(saveBtn));
+async function closeForm(){if(!dirty())return $("dlg").close();const a=await ask("保存しますか？",F._new?"入力した内容は、まだ保存されていません。":"直した内容は、まだ保存されていません。",["保存する","保存しないで閉じる","入力に戻る"]);if(a===0)form.requestSubmit($("save"));else if(a===1)$("dlg").close()}
+$("dlg").oncancel=e=>{if(e.target!==$("dlg"))return;e.preventDefault();closeForm()};$("close").onclick=$("close2").onclick=closeForm;
+const dsig=()=>JSON.stringify([$("dday").value,$("dop").value,$("df").elements.dv?.value,$("df").elements.dt?.value,D.f,D.s,$("dm").value.trim()]);
+async function closeDrink(){if(dsig()===D0)return $("dd").close();const a=await ask("保存しますか？","飲んだ記録は、まだ保存されていません。",["保存する","保存しないで閉じる","入力に戻る"]);if(a===0)$("df").requestSubmit($("dsave"));else if(a===1)$("dd").close()}
+$("dd").oncancel=e=>{if(e.target!==$("dd"))return;e.preventDefault();closeDrink()};
 const hexNames=()=>`<g fill="var(--ink)">${AX.map((x,i)=>{const z=(i*60-90)*Math.PI/180,c=Math.cos(z);return`<text x="${(80*c).toFixed(1)}" y="${(85*Math.sin(z)+4).toFixed(1)}" text-anchor="${Math.abs(c)<.1?"middle":c>0?"start":"end"}">${x}</text>`}).join("")}</g>`;
 const fdraw=()=>hexDraw($("fx"),fv||Array(6).fill(.5),fv);
 function fsearch(){const l=ranks(),p=$("fa").value,nw=$("fn").checked;if(!l.length){$("fm").textContent=sdBusy?"味わいのデータを受け取っています。少しお待ちください。":"味わいのデータがまだありません。設定の「データを取り直す」を押してください。";$("fl").innerHTML="";$("fo").hidden=true;return}
@@ -492,8 +508,8 @@ form.onsubmit=async e=>{e.preventDefault();collect();if(!F.name)return;$("save")
  if(r.pref){sel=r.pref;mk=kd(r)}
  const wid=F._wish,isN=F._new;
  if(await put(r)){$("dlg").close();F=null;if(isN&&kd(r)==="日本酒"){const g=w=>w.id===wid||sameW(w,{n:r.name,p:r.pref});if(W.some(g))wput(l=>l.filter(w=>!g(w)))}if(isN&&r.drinks?.length)toast("保存しました","味も書く",()=>openDrink(r.id,0));else if($("toast").hidden)toast("保存しました")}else $("save").disabled=false};
-$("close").onclick=()=>$("dlg").close();$("dlg").onclose=()=>{F=null};
-$("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(r&&await rm(r))$("dlg").close()};
+$("dlg").onclose=()=>{F=null};
+$("del").onclick=async()=>{const r=R.find(x=>x.id===F.id);if(!r)return;const n=r.drinks?.length,w=[n?`飲んだ記録${n}回分`:"",r.photo||r.back?"写真":""].filter(Boolean).join("と");if(await ask(`「${r.name}」を消しますか？`,w?`${w}も一緒に消えます。`:"このお酒の記録が消えます。",["消す","やめる"],1)===0&&await rm(r))$("dlg").close()};
 $("add").onclick=()=>open(fresh0("",tab==="map"?mk:""),true);
 document.addEventListener("touchstart",()=>{},{passive:true});
 document.addEventListener("click",async e=>{if(e.target.closest("summary,.nomi .chips:not(button)")&&!e.target.closest("[data-drink]"))return;
