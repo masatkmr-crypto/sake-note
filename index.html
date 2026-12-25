@@ -125,13 +125,13 @@ input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;displ
 <div class="ft"><button type="button" class="off" id="del">このお酒を消す</button><button type="button" class="ghost" id="close2">閉じる</button><button class="main" id="save">保存する</button></div></form></dialog>
 <dialog id="fd" aria-labelledby="fh"><style>
 #fd>div{padding:20px max(16px,4%)}#fd .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#fx{display:block;width:100%;max-width:380px;margin:4px auto 0;touch-action:none;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#fx [role=slider]{cursor:grab}#fx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
+#fx{display:block;width:100%;max-width:380px;margin:4px auto 0;touch-action:pan-y;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#fx [role=slider]{cursor:grab}#fx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
 #fd .chips{justify-content:center;margin:10px 0}#fd .chips button{font-size:14px}
 #ff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;margin-top:14px}#ff label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}#ff input{width:20px;height:20px;accent-color:#c8321a}
 #fso{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}#fso button{background:none;border:0}#fso [aria-pressed=true]{background:var(--ai);color:#fff;font-weight:700}
 #fl{list-style:none;margin:8px 0 0;padding:0}#fl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}#fl svg{width:84px}#fl .ghost{font-size:14px;margin-top:6px}
 </style><div><div class="hd"><h2 id="fh">味で探す</h2><button class="ghost" id="fc">閉じる</button></div>
-<p class="sub" style="margin-top:6px">六角形の上を、指でぐるっとなぞってください。外側ほど強い味です。</p>
+<p class="sub" style="margin-top:6px">赤い丸を押しながら、指を動かしてください。外側ほど強い味です。</p>
 <svg id="fx" viewBox="-128 -100 256 200" role="group" aria-label="飲みたい味の形"></svg>
 <div class="chips" id="fp"></div>
 <div id="ff"><select id="fa" aria-label="県でしぼる"></select><label><input type="checkbox" id="fn">まだ出会っていない蔵</label></div>
@@ -143,14 +143,14 @@ input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;displ
 #drl{list-style:none;margin:6px 0 10px;padding:0}#drl li{display:grid;grid-template-columns:44px minmax(0,1fr);border-top:1px solid var(--line);padding:8px 0;align-items:start}#drl .sw{background:none;border:0;padding:0;width:44px;height:44px;display:grid;place-items:center}#drl .sw i{width:22px;height:22px;border-radius:6px;border:3px solid var(--c);display:block}#drl .sw[aria-pressed=true] i{background:var(--c)}
 #drl .go{background:none;border:0;padding:8px 0;text-align:start;width:100%;line-height:1.5}#drl b{display:block}
 #df .ft .main{margin-inline-start:auto}
-#dx{display:block;width:100%;max-width:340px;margin:0 auto;touch-action:none;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#dx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}#dst{display:flex}#dst button{background:none;border:0;font-size:32px;line-height:1;width:48px;padding:0;color:var(--line)}#dst .on{color:light-dark(#c8321a,#ff8a70)}
+#dx{display:block;width:100%;max-width:340px;margin:0 auto;touch-action:pan-y;cursor:crosshair;font-size:12px;-webkit-user-select:none;user-select:none}#dx [role=slider]:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}#dst{display:flex}#dst button{background:none;border:0;font-size:32px;line-height:1;width:48px;padding:0;color:var(--line)}#dst .on{color:light-dark(#c8321a,#ff8a70)}
 </style><form id="df" autocomplete="off"><div class="hd"><h2 id="ddh">飲んだ記録</h2><button type="button" class="ghost" id="dc">閉じる</button></div>
 <h3 id="dn"></h3>
 <div class="two"><div><label class="l" for="dday">飲んだ日</label><input id="dday" type="date" required></div><div><label class="l" for="dop">開封日</label><input id="dop" type="date"></div></div>
 <p class="sub" id="dago" aria-live="polite" style="margin-top:-8px"></p>
 <fieldset><legend>器</legend><div class="chips" id="c-dv"></div></fieldset>
 <fieldset><legend>温度・飲み方</legend><div class="chips" id="c-dt"></div></fieldset>
-<fieldset><legend>その時の味</legend><p class="sub">感じた強さを、指でなぞって描いてください。描かなくても保存できます。</p><svg id="dx" viewBox="-128 -100 256 200" role="group" aria-label="その時の味"></svg><div class="chips" style="justify-content:center"><button type="button" id="dall">みんなの味から始める</button><button type="button" id="dpre">前回の味から始める</button><button type="button" id="dclr">消す</button></div><p class="sub" id="dcr" hidden>青い点線は、みんなの感想での味です。<a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています</p></fieldset>
+<fieldset><legend>その時の味</legend><p class="sub">赤い丸を押しながら、指を動かして描いてください。描かなくても保存できます。</p><svg id="dx" viewBox="-128 -100 256 200" role="group" aria-label="その時の味"></svg><div class="chips" style="justify-content:center"><button type="button" id="dall">みんなの味から始める</button><button type="button" id="dpre">前回の味から始める</button><button type="button" id="dclr">消す</button></div><p class="sub" id="dcr" hidden>青い点線は、みんなの感想での味です。<a href="https://sakenowa.com" target="_blank" rel="noopener" style="color:inherit">さけのわデータ</a>を加工して利用しています</p></fieldset>
 <fieldset><legend>この飲み方の好み</legend><div id="dst"></div></fieldset>
 <div><label class="l" for="dm">ひとこと</label><textarea id="dm" rows="2" maxlength="500" placeholder="前より丸くなった、など"></textarea></div>
 <div class="ft"><button type="button" class="off" id="ddel">この回を消す</button><button class="main" id="dsave">保存する</button></div></form></dialog>
@@ -430,7 +430,7 @@ $("dd").oncancel=e=>{if(e.target!==$("dd"))return;e.preventDefault();closeDrink(
 const hexNames=()=>`<g fill="var(--ink)">${AX.map((x,i)=>{const z=(i*60-90)*Math.PI/180,c=Math.cos(z);return`<text x="${(80*c).toFixed(1)}" y="${(85*Math.sin(z)+4).toFixed(1)}" text-anchor="${Math.abs(c)<.1?"middle":c>0?"start":"end"}">${x}</text>`}).join("")}</g>`;
 const fdraw=()=>hexDraw($("fx"),fv||Array(6).fill(.5),fv);
 function fsearch(){const l=ranks(),p=$("fa").value,nw=$("fn").checked;if(!l.length){$("fm").textContent=sdBusy?"味わいのデータを受け取っています。少しお待ちください。":"味わいのデータがまだありません。設定の「データを取り直す」を押してください。";$("fl").innerHTML="";$("fo").hidden=true;return}
- if(!fv){$("fm").textContent="なぞるか、上のボタンから選んでください。";$("fl").innerHTML="";$("fo").hidden=true;return}
+ if(!fv){$("fm").textContent="赤い丸を動かすか、上のボタンから選んでください。";$("fl").innerHTML="";$("fo").hidden=true;return}
  const met=new Set(S("日本酒").map(r=>nk(r.kura)).filter(Boolean));
  const a=l.filter(x=>(!p||x.p===p)&&!(nw&&(!x.k||met.has(nk(x.k))))&&x.n!==fself).map(x=>({x,d:Math.sqrt(x.q.reduce((s,q,i)=>s+(q-fv[i])**2,0)/6)})).sort((a,b)=>a.d-b.d);
  /* 人気順：味が近いもの(NEAR未満)だけを人気で並べ、残りは近い順で後ろに。全国の順位→県の順位→近さ */
@@ -447,12 +447,15 @@ $("fa").innerHTML='<option value="">全国</option>'+PS.map(p=>`<option>${p}</op
 $("fa").onchange=$("fn").onchange=()=>{fmax=8;fsearch()};$("fso").onclick=e=>{const k=e.target.dataset.so;if(k){fso=k;ls.s("sake-find",k);fmax=8;fsearch()}};$("fo").onclick=()=>{fmax+=12;fsearch()};$("fc").onclick=()=>$("fd").close();
 $("fp").onclick=e=>{const k=e.target.dataset.fs;if(k)fset(k==="me"?myShape():PRE_T[k][1])};
 $("fl").onclick=async e=>{const y=sd?.rows[e.target.dataset.fw];if(y){const on=wished(y);await wput(l=>on?l.filter(w=>!sameW(w,y)):l.concat({id:Date.now(),n:y.n,p:y.p,k:y.k}));const z=wished(y),b=e.target;b.textContent=z?"✓ 飲みたい":"飲みたい";b.classList.toggle("on2",z);b.setAttribute("aria-pressed",z);return}const x=sd?.rows[e.target.dataset.frec];if(x){$("fd").close();open({...fresh0(x.p),name:x.n,kura:x.k},true)}};
-/* 六角形をなぞって形を変える。val()=いまの配列(なければ作る)、up()=変わったあと */
+/* 六角形の丸を動かして形を変える。val()=いまの配列(なければ作る)、up()=変わったあと */
 function hexPad(el,val,up){let lp=null,fv;const at=e=>{const m=el.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
  const put1=([x,y])=>{const d=Math.hypot(x,y)/70;if(d<.06){if(lp.ax>=0)fv[lp.ax]=0;return}const i=Math.round(((Math.atan2(y,x)*180/Math.PI+90+360)%360)/60)%6,z=(i*60-90)*Math.PI/180;let g=Math.abs(Math.atan2(y,x)-z);g=Math.min(g,2*Math.PI-g);
   /* 通りすぎるときは、軸にいちばん近い所の高さを採る */
   if(lp.ax!==i){lp.ax=i;lp.g=9}if(g>.17&&g>lp.g+.07)return;lp.g=Math.min(lp.g,g);fv[i]=Math.min(1,Math.max(0,(x*Math.cos(z)+y*Math.sin(z))/70))};
- el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}fv=val();lp={p:at(e),ax:-1,g:9};put1(lp.p);up()};
+ /* 指のときは、丸の近くから始めたときだけ動かす。ほかの場所は画面のスクロールにゆずる */
+ const grab=e=>{const [x,y]=at(e);return[...el.querySelectorAll("[data-ax]")].some(c=>Math.hypot(x-c.getAttribute("cx"),y-c.getAttribute("cy"))<15)};
+ el.addEventListener("touchstart",e=>{if(e.touches.length===1&&grab(e.touches[0]))e.preventDefault()},{passive:false});
+ el.onpointerdown=e=>{if(e.pointerType==="touch"&&!grab(e))return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}fv=val();lp={p:at(e),ax:-1,g:9};put1(lp.p);up()};
  el.onpointermove=e=>{if(!lp)return;const b=at(e),a=lp.p,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4);for(let i=1;i<=n;i++)put1([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);lp.p=b;up()};
  el.onpointerup=el.onpointercancel=()=>{lp=null};
  el.onkeydown=e=>{const i=e.target.dataset?.ax,s={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[e.key];if(i==null||!s)return;e.preventDefault();fv=val();fv[i]=Math.min(1,Math.max(0,fv[i]+s));up()}}
