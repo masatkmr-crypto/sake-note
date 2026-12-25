@@ -225,8 +225,9 @@ const day=(d=new Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)
 const jd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split("-").map(Number).join("/"):"";
 const JAN='<circle r="10" fill="#fff" stroke="#c9d0ea" stroke-width=".5"/><circle r="6.6" fill="none" stroke="#2340a0" stroke-width="2.2"/><circle r="2.8" fill="#2340a0"/>',CUP=`<svg viewBox="-11 -11 22 22" aria-hidden="true">${JAN}</svg>`,JAN2=JAN.replaceAll("#2340a0","#5b2a6e"),CUP2=CUP.replaceAll("#2340a0","#5b2a6e");
 /* 上げるたびに番号を1つ上げ、いちばん上に1行足す（CHANGELOG.md も同じ） */
-const APP_VERSION='1.9.2';
+const APP_VERSION='1.9.3';
 const APP_RELEASES=[
+ {v:'1.9.3',date:'2026-12-25',text:'味のチャートは、赤い丸を押しながら動かしたときだけ形が変わるようにしました'},
  {v:'1.9.2',date:'2026-12-24',text:'消す前に確認するようにしました。「保存する」は、何か直したときだけ出ます'},
  {v:'1.9.1',date:'2026-12-24',text:'ノートのお酒を押しやすくしました。製造年月は、年と月を選ぶだけで入ります'},
  {v:'1.9.0',date:'2026-12-24',text:'1本のお酒に、飲み方を何回でも残せるように。器、温度、開封からの日数、その時の味を見比べられます'},
